@@ -26,6 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * only.
  *
  * @since 1.0.0
+ * @internal
  */
 final class Dashboard implements Bootable {
 
@@ -54,6 +55,15 @@ final class Dashboard implements Bootable {
 	const ROOT_ID = 'sit-cwm-dashboard';
 
 	/**
+	 * Default admin menu position: right after Comments (25), so the core
+	 * content menus stay grouped and the workflow follows them.
+	 *
+	 * @since 1.2.0
+	 * @var int
+	 */
+	const MENU_POSITION = 26;
+
+	/**
 	 * Asset loader.
 	 *
 	 * @since 1.0.0
@@ -70,6 +80,30 @@ final class Dashboard implements Bootable {
 	private $permissions;
 
 	/**
+	 * Activity log export form.
+	 *
+	 * @since 1.2.0
+	 * @var ActivityExport
+	 */
+	private $export;
+
+	/**
+	 * Shared admin header.
+	 *
+	 * @since 1.2.0
+	 * @var AdminShell
+	 */
+	private $shell;
+
+	/**
+	 * Promotion of Pro (the overdue hint), if wired.
+	 *
+	 * @since 1.2.0
+	 * @var Promotions|null
+	 */
+	private $promotions;
+
+	/**
 	 * Hook suffix of the registered page; empty until the menu is added.
 	 *
 	 * @since 1.0.0
@@ -81,13 +115,20 @@ final class Dashboard implements Bootable {
 	 * Constructor.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Added $export, $shell and $promotions.
 	 *
 	 * @param Assets            $assets      Asset loader.
 	 * @param PermissionManager $permissions Workflow authorization.
+	 * @param ActivityExport    $export      Activity log export form.
+	 * @param AdminShell        $shell       Shared admin header.
+	 * @param Promotions|null   $promotions  Promotion of Pro; null prints no hint.
 	 */
-	public function __construct( Assets $assets, PermissionManager $permissions ) {
+	public function __construct( Assets $assets, PermissionManager $permissions, ActivityExport $export, AdminShell $shell, ?Promotions $promotions = null ) {
 		$this->assets      = $assets;
 		$this->permissions = $permissions;
+		$this->export      = $export;
+		$this->shell       = $shell;
+		$this->promotions  = $promotions;
 	}
 
 	/**
@@ -121,13 +162,29 @@ final class Dashboard implements Bootable {
 
 		$title = __( 'Editorial Workflow', 'sapphireit-editorial-workflow' );
 
+		/**
+		 * Filters the position of the Editorial Workflow top-level admin menu.
+		 *
+		 * @since 1.2.0
+		 * @api
+		 *
+		 * @param int|float $position Menu position. Default 26 (after Comments). A
+		 *                            non-numeric value falls back to the default.
+		 */
+		$position = apply_filters( 'sit_cwm_admin_menu_position', self::MENU_POSITION );
+
+		if ( ! is_numeric( $position ) ) {
+			$position = self::MENU_POSITION;
+		}
+
 		$this->hook_suffix = (string) add_menu_page(
 			$title,
 			$title,
 			Capabilities::VIEW_ACTIVITY,
 			self::MENU_SLUG,
 			array( $this, 'render' ),
-			'dashicons-clipboard'
+			'dashicons-clipboard',
+			$position + 0
 		);
 
 		// Name the first submenu entry explicitly; otherwise core points the
@@ -171,10 +228,12 @@ final class Dashboard implements Bootable {
 	/**
 	 * Prints the page shell the React app mounts into.
 	 *
-	 * The heading sits outside the React root so it survives mounting, and
-	 * core moves admin notices below the first `.wrap h1`.
+	 * The shared header and the heading sit outside the React root so they
+	 * survive mounting, and core moves admin notices below `.wp-header-end`.
+	 * Auditors also get the activity export form above the root (F8).
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Prints the export form for auditors, the shared header and a visible heading.
 	 *
 	 * @return void
 	 */
@@ -183,10 +242,22 @@ final class Dashboard implements Bootable {
 			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'sapphireit-editorial-workflow' ), 403 );
 		}
 
-		printf(
-			'<div class="wrap sit-cwm-dashboard-wrap"><h1 class="screen-reader-text">%1$s</h1><div id="%2$s"></div></div>',
-			esc_html__( 'Editorial Workflow', 'sapphireit-editorial-workflow' ),
-			esc_attr( self::ROOT_ID )
+		echo '<div class="wrap sit-cwm-dashboard-wrap">';
+		$this->shell->render_header();
+
+		$head = $this->shell->page_head(
+			__( 'Dashboard', 'sapphireit-editorial-workflow' ),
+			__( 'Everything moving through the editorial workflow.', 'sapphireit-editorial-workflow' ),
+			$this->export->render_form()
 		);
+
+		echo $head; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- page_head() escapes the text; render_form() returns escaped markup.
+
+		// Above the root, so it sits over the summary tiles and their Overdue tile.
+		if ( null !== $this->promotions ) {
+			echo $this->promotions->hint( 'overdue' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hint() returns escaped markup.
+		}
+
+		printf( '<div id="%s"></div></div>', esc_attr( self::ROOT_ID ) );
 	}
 }

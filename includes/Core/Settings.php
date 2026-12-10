@@ -8,6 +8,10 @@
 
 namespace Sit_Cwm\Core;
 
+use Sit_Cwm\Governance\AiOrigin;
+use Sit_Cwm\Notifications\NotificationEvents;
+use Sit_Cwm\Publishing\PublishGate;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -19,6 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * merge, validate and sanitize before saving.
  *
  * @since 1.0.0
+ * @api
  */
 final class Settings {
 
@@ -26,6 +31,7 @@ final class Settings {
 	 * Option name.
 	 *
 	 * @since 1.0.0
+	 * @internal
 	 * @var string
 	 */
 	const OPTION = 'sit_cwm_settings';
@@ -35,6 +41,7 @@ final class Settings {
 	 * post type core uses internally (blocks, templates, navigation, …).
 	 *
 	 * @since 1.0.0
+	 * @internal
 	 * @var string[]
 	 */
 	const EXCLUDED_POST_TYPES = array( 'attachment', 'revision', 'nav_menu_item' );
@@ -42,14 +49,28 @@ final class Settings {
 	/**
 	 * Default settings.
 	 *
-	 * @since 1.0.0
+	 * Every gate mode is off (an empty map) and every email event is off, so
+	 * upgrading from 1.0.0 changes no behaviour (E1, E12).
 	 *
-	 * @return array{post_types: string[], delete_data_on_uninstall: bool}
+	 * @since 1.0.0
+	 * @since 1.1.0 Added `publish_gate`, `notifications` and `prevent_self_approval`.
+	 * @since 1.2.0 Added `ai_origin_defaults` (no type has a default, F14).
+	 * @since 1.2.0 Added `require_attestation` (off, F14).
+	 * @since 1.2.0 Added `disclosure_enabled` (off, F14).
+	 * @internal
+	 *
+	 * @return array{post_types: string[], delete_data_on_uninstall: bool, publish_gate: array<string, string>, notifications: array<string, bool>, prevent_self_approval: bool, ai_origin_defaults: array<string, string>, require_attestation: bool, disclosure_enabled: bool}
 	 */
 	public function defaults(): array {
 		return array(
 			'post_types'               => array( 'post', 'page' ),
 			'delete_data_on_uninstall' => false,
+			'publish_gate'             => array(),
+			'notifications'            => array_fill_keys( NotificationEvents::all(), false ),
+			'prevent_self_approval'    => false,
+			'ai_origin_defaults'       => array(),
+			'require_attestation'      => false,
+			'disclosure_enabled'       => false,
 		);
 	}
 
@@ -57,8 +78,12 @@ final class Settings {
 	 * All settings: stored values merged over defaults, known keys only.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Includes `ai_origin_defaults`.
+	 * @since 1.2.0 Includes `require_attestation`.
+	 * @since 1.2.0 Includes `disclosure_enabled`.
+	 * @api
 	 *
-	 * @return array{post_types: string[], delete_data_on_uninstall: bool}
+	 * @return array{post_types: string[], delete_data_on_uninstall: bool, publish_gate: array<string, string>, notifications: array<string, bool>, prevent_self_approval: bool, ai_origin_defaults: array<string, string>, require_attestation: bool, disclosure_enabled: bool}
 	 */
 	public function all(): array {
 		$defaults = $this->defaults();
@@ -75,6 +100,7 @@ final class Settings {
 	 * A single setting.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param string $key           Setting key.
 	 * @param mixed  $default_value Returned when the key is unknown.
@@ -93,7 +119,19 @@ final class Settings {
 	 * array or `post_types` is not a list of post types that may be enabled
 	 * (see `selectable_post_types()`). Unknown keys are ignored.
 	 *
+	 * `publish_gate` must map selectable post types to `PublishGate::MODES`
+	 * and replaces the stored map, so omitted types go back to off.
+	 * `notifications` must use known event keys and is merged over the stored
+	 * toggles, so omitted events keep their value.
+	 * `ai_origin_defaults` must be an array and replaces the stored map; entries
+	 * for unselectable types or with undeclarable values are dropped (F14).
+	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Accepts `publish_gate`, `notifications` and `prevent_self_approval`.
+	 * @since 1.2.0 Accepts `ai_origin_defaults`.
+	 * @since 1.2.0 Accepts `require_attestation`.
+	 * @since 1.2.0 Accepts `disclosure_enabled`.
+	 * @internal
 	 *
 	 * @param mixed $partial Partial settings, e.g. `[ 'post_types' => [ 'post' ] ]`.
 	 * @return bool True when the settings are valid and stored.
@@ -119,6 +157,48 @@ final class Settings {
 			$settings['delete_data_on_uninstall'] = rest_sanitize_boolean( $partial['delete_data_on_uninstall'] );
 		}
 
+		if ( array_key_exists( 'prevent_self_approval', $partial ) ) {
+			$settings['prevent_self_approval'] = rest_sanitize_boolean( $partial['prevent_self_approval'] );
+		}
+
+		if ( array_key_exists( 'require_attestation', $partial ) ) {
+			$settings['require_attestation'] = rest_sanitize_boolean( $partial['require_attestation'] );
+		}
+
+		if ( array_key_exists( 'disclosure_enabled', $partial ) ) {
+			$settings['disclosure_enabled'] = rest_sanitize_boolean( $partial['disclosure_enabled'] );
+		}
+
+		if ( array_key_exists( 'publish_gate', $partial ) ) {
+			$modes = $this->sanitize_gate_modes( $partial['publish_gate'] );
+
+			if ( null === $modes ) {
+				return false;
+			}
+
+			$settings['publish_gate'] = $modes;
+		}
+
+		if ( array_key_exists( 'notifications', $partial ) ) {
+			$toggles = $this->sanitize_notifications( $partial['notifications'] );
+
+			if ( null === $toggles ) {
+				return false;
+			}
+
+			$settings['notifications'] = array_merge( $this->notification_toggles(), $toggles );
+		}
+
+		if ( array_key_exists( 'ai_origin_defaults', $partial ) ) {
+			$origins = $this->sanitize_ai_origin_defaults( $partial['ai_origin_defaults'] );
+
+			if ( null === $origins ) {
+				return false;
+			}
+
+			$settings['ai_origin_defaults'] = $origins;
+		}
+
 		if ( get_option( self::OPTION ) === $settings ) {
 			return true;
 		}
@@ -133,6 +213,7 @@ final class Settings {
 	 * with `alloptions` instead of costing its own query.
 	 *
 	 * @since 1.0.0
+	 * @internal
 	 *
 	 * @return void
 	 */
@@ -141,9 +222,111 @@ final class Settings {
 	}
 
 	/**
+	 * Stored publish gate modes, keyed by post type.
+	 *
+	 * Raw stored values with invalid entries dropped. A post type that is
+	 * missing here reads as off. The `sit_cwm_publish_gate_mode` filter and
+	 * the enabled-type check are applied by `PublishGate`, not here.
+	 *
+	 * @since 1.1.0
+	 * @api
+	 *
+	 * @return array<string, string> Post type => mode.
+	 */
+	public function gate_modes(): array {
+		$modes = array();
+
+		foreach ( (array) $this->get( 'publish_gate', array() ) as $post_type => $mode ) {
+			if ( is_string( $post_type ) && in_array( $mode, PublishGate::MODES, true ) ) {
+				$modes[ $post_type ] = $mode;
+			}
+		}
+
+		return $modes;
+	}
+
+	/**
+	 * Whether email for a notification event is turned on.
+	 *
+	 * @since 1.1.0
+	 * @api
+	 *
+	 * @param string $event Event key, one of `NotificationEvents::all()`.
+	 * @return bool False for unknown events.
+	 */
+	public function is_notification_enabled( string $event ): bool {
+		$toggles = $this->notification_toggles();
+
+		return in_array( $event, NotificationEvents::all(), true ) && ! empty( $toggles[ $event ] );
+	}
+
+	/**
+	 * Whether people are prevented from approving content they authored (E16).
+	 *
+	 * Raw stored value. The `sit_cwm_prevent_self_approval` filter is applied
+	 * per post by `PermissionManager`, not here.
+	 *
+	 * @since 1.1.0
+	 * @api
+	 *
+	 * @return bool
+	 */
+	public function prevents_self_approval(): bool {
+		return true === (bool) $this->get( 'prevent_self_approval', false );
+	}
+
+	/**
+	 * Whether approvers must confirm they reviewed the content (F10).
+	 *
+	 * Raw stored value. The `sit_cwm_require_attestation` filter is applied
+	 * per post by `Attestation`, not here.
+	 *
+	 * @since 1.2.0
+	 * @api
+	 *
+	 * @return bool
+	 */
+	public function requires_attestation(): bool {
+		return true === (bool) $this->get( 'require_attestation', false );
+	}
+
+	/**
+	 * Whether the front-end review disclosure (shortcode and block) is on (F11).
+	 *
+	 * @since 1.2.0
+	 * @api
+	 *
+	 * @return bool
+	 */
+	public function is_disclosure_enabled(): bool {
+		return true === (bool) $this->get( 'disclosure_enabled', false );
+	}
+
+	/**
+	 * AI origin stamped on new content of a post type (F9, F14).
+	 *
+	 * @since 1.2.0
+	 * @api
+	 *
+	 * @param string $post_type Post type slug.
+	 * @return string A value from `AiOrigin::VALUES`, or `''` when the type has
+	 *                no default or is not workflow-enabled.
+	 */
+	public function ai_origin_default( string $post_type ): string {
+		if ( ! $this->is_post_type_enabled( $post_type ) ) {
+			return AiOrigin::NOT_DECLARED;
+		}
+
+		$defaults = $this->get( 'ai_origin_defaults', array() );
+
+		return is_array( $defaults ) && isset( $defaults[ $post_type ] ) ? AiOrigin::sanitize( $defaults[ $post_type ] ) : AiOrigin::NOT_DECLARED;
+	}
+
+	/**
 	 * Post types the workflow applies to.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @return string[]
 	 */
@@ -166,6 +349,7 @@ final class Settings {
 	 * Whether the workflow applies to a post type.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param string $post_type Post type slug.
 	 * @return bool
@@ -183,6 +367,7 @@ final class Settings {
 	 * `editor` support, so they are not offered.
 	 *
 	 * @since 1.0.0
+	 * @internal
 	 *
 	 * @return array<string, string> Slug => slug, in registration order.
 	 */
@@ -232,6 +417,7 @@ final class Settings {
 	 * Shared by `update()` and the settings screen, so both accept the same list.
 	 *
 	 * @since 1.0.0
+	 * @internal
 	 *
 	 * @return array<string, string> Slug => slug; available types first.
 	 */
@@ -249,6 +435,7 @@ final class Settings {
 	 * Enabled post types that `available_post_types()` no longer offers.
 	 *
 	 * @since 1.0.0
+	 * @internal
 	 *
 	 * @return string[] Registered, non-internal slugs.
 	 */
@@ -308,5 +495,116 @@ final class Settings {
 		}
 
 		return array_values( array_unique( $types ) );
+	}
+
+	/**
+	 * Stored notification toggles: every known event, as a boolean.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @return array<string, bool> Event => enabled, in `NotificationEvents::all()` order.
+	 */
+	private function notification_toggles(): array {
+		$stored  = (array) $this->get( 'notifications', array() );
+		$toggles = array();
+
+		foreach ( NotificationEvents::all() as $event ) {
+			$toggles[ $event ] = isset( $stored[ $event ] ) && true === $stored[ $event ];
+		}
+
+		return $toggles;
+	}
+
+	/**
+	 * Validates a publish gate map against `selectable_post_types()` and
+	 * `PublishGate::MODES`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed $value Raw value.
+	 * @return array<string, string>|null Post type => mode, or null when invalid.
+	 */
+	private function sanitize_gate_modes( $value ): ?array {
+		if ( ! is_array( $value ) ) {
+			return null;
+		}
+
+		$available = $this->selectable_post_types();
+		$modes     = array();
+
+		foreach ( $value as $post_type => $mode ) {
+			if ( ! is_string( $post_type ) ) {
+				return null;
+			}
+
+			$post_type = sanitize_key( $post_type );
+
+			if ( ! isset( $available[ $post_type ] ) || ! in_array( $mode, PublishGate::MODES, true ) ) {
+				return null;
+			}
+
+			$modes[ $post_type ] = $mode;
+		}
+
+		return $modes;
+	}
+
+	/**
+	 * Filters an AI origin default map down to selectable post types with a
+	 * declarable value. Unlike the gate map, bad entries are dropped rather
+	 * than rejecting the whole update (F14).
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param mixed $value Raw value.
+	 * @return array<string, string>|null Post type => value, or null when not an array.
+	 */
+	private function sanitize_ai_origin_defaults( $value ): ?array {
+		if ( ! is_array( $value ) ) {
+			return null;
+		}
+
+		$available = $this->selectable_post_types();
+		$origins   = array();
+
+		foreach ( $value as $post_type => $origin ) {
+			if ( ! is_string( $post_type ) || ! isset( $available[ $post_type ] ) ) {
+				continue;
+			}
+
+			$origin = AiOrigin::sanitize( $origin );
+
+			if ( AiOrigin::NOT_DECLARED !== $origin ) {
+				$origins[ $post_type ] = $origin;
+			}
+		}
+
+		return $origins;
+	}
+
+	/**
+	 * Validates notification toggles against `NotificationEvents::all()`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed $value Raw value.
+	 * @return array<string, bool>|null Event => enabled, or null when invalid.
+	 */
+	private function sanitize_notifications( $value ): ?array {
+		if ( ! is_array( $value ) ) {
+			return null;
+		}
+
+		$toggles = array();
+
+		foreach ( $value as $event => $enabled ) {
+			if ( ! in_array( $event, NotificationEvents::all(), true ) ) {
+				return null;
+			}
+
+			$toggles[ $event ] = rest_sanitize_boolean( $enabled );
+		}
+
+		return $toggles;
 	}
 }

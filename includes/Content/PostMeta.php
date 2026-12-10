@@ -10,6 +10,7 @@ namespace Sit_Cwm\Content;
 
 use Sit_Cwm\Core\Interfaces\Bootable;
 use Sit_Cwm\Core\Settings;
+use Sit_Cwm\Governance\AiOrigin;
 use Sit_Cwm\Workflow\PermissionManager;
 use Sit_Cwm\Workflow\StatusManager;
 
@@ -30,6 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * `view` context of published posts.
  *
  * @since 1.0.0
+ * @internal
  */
 final class PostMeta implements Bootable {
 
@@ -40,6 +42,15 @@ final class PostMeta implements Bootable {
 	 * @var string[]
 	 */
 	const STATUS_LOCKED_CAPS = array( 'add_post_meta', 'edit_post_meta', 'delete_post_meta' );
+
+	/**
+	 * Meta keys no user may write through the meta API, by any route.
+	 *
+	 * @since 1.1.0
+	 * @since 1.2.0 Adds the AI origin key.
+	 * @var string[]
+	 */
+	const LOCKED_META_KEYS = array( PostRepository::META_STATUS, PostRepository::META_PUBLISH_BYPASS, PostRepository::META_AI_ORIGIN );
 
 	/**
 	 * Status registry.
@@ -106,7 +117,7 @@ final class PostMeta implements Bootable {
 	}
 
 	/**
-	 * Registers the three workflow meta keys for every enabled post type.
+	 * Registers the workflow meta keys for every enabled post type.
 	 *
 	 * @since 1.0.0
 	 *
@@ -135,13 +146,14 @@ final class PostMeta implements Bootable {
 				'description'       => __( 'Editorial workflow status.', 'sapphireit-editorial-workflow' ),
 				'single'            => true,
 				'default'           => $this->statuses->default_status(),
+				// sanitize_meta() has no post id; the key is locked and set_status() validates per post (F2).
 				'show_in_rest'      => array(
 					'schema' => array(
-						'enum'    => $this->statuses->slugs(),
+						'pattern' => '^[a-z0-9_-]+$',
 						'context' => array( 'edit' ),
 					),
 				),
-				'sanitize_callback' => array( $this->statuses, 'sanitize' ),
+				'sanitize_callback' => array( $this->statuses, 'sanitize_stored' ),
 				// Deliberately always false — do not "fix". The workflow status may
 				// only change through WorkflowManager::transition(), which validates
 				// the transition and the user's permission. Allowing writes here
@@ -190,6 +202,47 @@ final class PostMeta implements Bootable {
 				'auth_callback'     => array( $this, 'can_edit_due_date' ),
 			)
 		);
+
+		register_post_meta(
+			$post_type,
+			PostRepository::META_PUBLISH_BYPASS,
+			array(
+				'type'              => 'integer',
+				'description'       => __( 'User id that scheduled this post under the publish gate bypass; 0 when none.', 'sapphireit-editorial-workflow' ),
+				'single'            => true,
+				'default'           => 0,
+				'show_in_rest'      => false,
+				'sanitize_callback' => 'absint',
+				// Always false: only GateRecorder writes this key (E8), directly
+				// with update_post_meta(). See also lock_status_meta().
+				'auth_callback'     => static function () {
+					return false;
+				},
+			)
+		);
+
+		register_post_meta(
+			$post_type,
+			PostRepository::META_AI_ORIGIN,
+			array(
+				'type'              => 'string',
+				'description'       => __( 'Declared AI use; empty when not declared.', 'sapphireit-editorial-workflow' ),
+				'single'            => true,
+				'default'           => AiOrigin::NOT_DECLARED,
+				'show_in_rest'      => array(
+					'schema' => array(
+						'enum'    => array_merge( array( AiOrigin::NOT_DECLARED ), AiOrigin::VALUES ),
+						'context' => array( 'edit' ),
+					),
+				),
+				'sanitize_callback' => array( AiOrigin::class, 'sanitize' ),
+				// Always false: a declaration is logged, so it may only change
+				// through WorkflowManager (F9). See also lock_status_meta().
+				'auth_callback'     => static function () {
+					return false;
+				},
+			)
+		);
 	}
 
 	/**
@@ -223,7 +276,9 @@ final class PostMeta implements Bootable {
 	}
 
 	/**
-	 * Denies every meta capability on the workflow status key to every user.
+	 * Denies every meta capability on the locked keys (the workflow status,
+	 * since 1.1.0 the publish gate bypass marker, and since 1.2.0 the declared
+	 * AI origin) to every user.
 	 *
 	 * `auth_callback => false` alone is not enough: on multisite, super admins
 	 * pass every capability check except `do_not_allow`. Hooked on
@@ -243,7 +298,7 @@ final class PostMeta implements Bootable {
 		if (
 			in_array( $cap, self::STATUS_LOCKED_CAPS, true )
 			&& isset( $args[1] )
-			&& PostRepository::META_STATUS === $args[1]
+			&& in_array( $args[1], self::LOCKED_META_KEYS, true )
 		) {
 			$caps[] = 'do_not_allow';
 		}

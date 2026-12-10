@@ -9,6 +9,9 @@
 namespace Sit_Cwm\REST;
 
 use Sit_Cwm\Content\PostRepository;
+use Sit_Cwm\Governance\AiOrigin;
+use Sit_Cwm\Publishing\GateDecision;
+use Sit_Cwm\Publishing\PublishGate;
 use Sit_Cwm\Workflow\PermissionManager;
 use Sit_Cwm\Workflow\StatusManager;
 use Sit_Cwm\Workflow\TransitionManager;
@@ -29,13 +32,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  * WorkflowManager, applied through WorkflowManager, and answered with the
  * fresh `WorkflowManager::get_workflow()` payload.
  *
- * A POST may combine `status`, `reviewer_id` and `due_date`. Every part is
- * authorized and validated in the permission check before anything is
- * written, then applied in a fixed order (reviewer → due date → status). The
+ * A POST may combine `status`, `reviewer_id`, `due_date` and `ai_origin`.
+ * Every part is authorized and validated in the permission check before
+ * anything is written, then applied in a fixed order (AI origin → reviewer →
+ * due date → status), so a declaration sent with a status change is recorded
+ * before it. The
  * write itself is not transactional: if a later part still fails (e.g. a
  * concurrent edit between check and write), earlier parts stay applied.
  *
+ * Every workflow response also relays the publish gate state for the current
+ * user (E10). It is a display hint only: the gate layers re-decide on save.
+ *
  * @since 1.0.0
+ * @since 1.1.0 Responses carry `publish_gate`.
+ * @since 1.2.0 Added ai_origin.
+ * @internal
  */
 class WorkflowController extends AbstractController {
 
@@ -72,28 +83,40 @@ class WorkflowController extends AbstractController {
 	private $transitions;
 
 	/**
+	 * Publish gate, asked for the editor hint.
+	 *
+	 * @since 1.1.0
+	 * @var PublishGate
+	 */
+	private $gate;
+
+	/**
 	 * Constructor. Does not touch WordPress.
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Added `$gate`.
 	 *
 	 * @param WorkflowManager   $workflow    Workflow orchestrator.
 	 * @param PermissionManager $permissions Authorization.
 	 * @param StatusManager     $statuses    Status registry.
 	 * @param TransitionManager $transitions Transition map.
 	 * @param PostRepository    $posts       Workflow meta persistence.
+	 * @param PublishGate       $gate        Publish gate.
 	 */
 	public function __construct(
 		WorkflowManager $workflow,
 		PermissionManager $permissions,
 		StatusManager $statuses,
 		TransitionManager $transitions,
-		PostRepository $posts
+		PostRepository $posts,
+		PublishGate $gate
 	) {
 		parent::__construct( $permissions, $posts );
 
 		$this->workflow    = $workflow;
 		$this->statuses    = $statuses;
 		$this->transitions = $transitions;
+		$this->gate        = $gate;
 	}
 
 	/**
@@ -144,10 +167,13 @@ class WorkflowController extends AbstractController {
 	 * Arguments accepted by the POST route. Anything else in the body is ignored.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Added ai_origin.
+	 * @since 1.2.0 Added attested.
 	 *
 	 * @return array
 	 */
 	private function get_update_args(): array {
+		// Site-wide context (F2).
 		$slugs = $this->statuses->slugs();
 
 		return array(
@@ -181,6 +207,21 @@ class WorkflowController extends AbstractController {
 				'required'          => false,
 				'validate_callback' => array( $this, 'validate_due_date' ),
 				'sanitize_callback' => array( $this, 'sanitize_due_date' ),
+			),
+			'ai_origin'   => array(
+				'description'       => __( 'Declared AI use (not detected). Can be changed but not withdrawn.', 'sapphireit-editorial-workflow' ),
+				'type'              => 'string',
+				'required'          => false,
+				'enum'              => AiOrigin::VALUES,
+				'validate_callback' => 'rest_validate_request_arg',
+				'sanitize_callback' => 'sanitize_key',
+			),
+			'attested'    => array(
+				'description'       => __( 'Whether the user confirms they reviewed the content. Required to approve when the site requires attestation.', 'sapphireit-editorial-workflow' ),
+				'type'              => 'boolean',
+				'required'          => false,
+				'validate_callback' => 'rest_validate_request_arg',
+				'sanitize_callback' => 'rest_sanitize_boolean',
 			),
 		);
 	}
@@ -237,6 +278,8 @@ class WorkflowController extends AbstractController {
 	 * written here; WorkflowManager re-checks everything when applying.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Added ai_origin.
+	 * @since 1.2.0 Passes attested to the transition check.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return true|WP_Error
@@ -266,6 +309,10 @@ class WorkflowController extends AbstractController {
 			return $this->forbidden();
 		}
 
+		if ( $request->has_param( 'ai_origin' ) && ! $this->permissions->can_declare_ai_origin( $post->ID ) ) {
+			return $this->forbidden();
+		}
+
 		if ( ! $request->has_param( 'status' ) ) {
 			return true;
 		}
@@ -282,17 +329,19 @@ class WorkflowController extends AbstractController {
 			);
 		}
 
-		$check = $this->workflow->check_transition( $post->ID, (string) $request->get_param( 'from' ), (string) $request->get_param( 'status' ) );
+		$check = $this->workflow->check_transition( $post->ID, (string) $request->get_param( 'from' ), (string) $request->get_param( 'status' ), null, $this->transition_args( $request ) );
 
 		return is_wp_error( $check ) ? $this->error_to_response( $check ) : true;
 	}
 
 	/**
-	 * Applies reviewer, due date and status changes, in that order.
+	 * Applies AI origin, reviewer, due date and status changes, in that order.
 	 *
 	 * The first failure aborts and is returned; earlier changes stay applied.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Added ai_origin.
+	 * @since 1.2.0 Passes attested to the transition.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error Fresh workflow state on success.
@@ -300,19 +349,25 @@ class WorkflowController extends AbstractController {
 	public function update_item( $request ) {
 		$post_id = absint( $request->get_param( 'post_id' ) );
 
-		if ( ! $request->has_param( 'status' ) && ! $request->has_param( 'reviewer_id' ) && ! $request->has_param( 'due_date' ) ) {
+		if ( ! $request->has_param( 'status' ) && ! $request->has_param( 'reviewer_id' ) && ! $request->has_param( 'due_date' ) && ! $request->has_param( 'ai_origin' ) ) {
 			return new WP_Error(
 				'rest_missing_callback_param',
 				/* translators: %s: Comma-separated parameter names. */
-				sprintf( __( 'Missing parameter(s): %s', 'sapphireit-editorial-workflow' ), 'status, reviewer_id, due_date' ),
+				sprintf( __( 'Missing parameter(s): %s', 'sapphireit-editorial-workflow' ), 'status, reviewer_id, due_date, ai_origin' ),
 				array(
 					'status' => 400,
-					'params' => array( 'status', 'reviewer_id', 'due_date' ),
+					'params' => array( 'status', 'reviewer_id', 'due_date', 'ai_origin' ),
 				)
 			);
 		}
 
 		$steps = array();
+
+		if ( $request->has_param( 'ai_origin' ) ) {
+			$steps[] = function () use ( $post_id, $request ) {
+				return $this->workflow->set_ai_origin( $post_id, (string) $request->get_param( 'ai_origin' ), null, 'workflow' );
+			};
+		}
 
 		if ( $request->has_param( 'reviewer_id' ) ) {
 			$steps[] = function () use ( $post_id, $request ) {
@@ -328,7 +383,7 @@ class WorkflowController extends AbstractController {
 
 		if ( $request->has_param( 'status' ) ) {
 			$steps[] = function () use ( $post_id, $request ) {
-				return $this->workflow->transition( $post_id, (string) $request->get_param( 'from' ), (string) $request->get_param( 'status' ) );
+				return $this->workflow->transition( $post_id, (string) $request->get_param( 'from' ), (string) $request->get_param( 'status' ), null, $this->transition_args( $request ) );
 			};
 		}
 
@@ -341,6 +396,18 @@ class WorkflowController extends AbstractController {
 		}
 
 		return $this->workflow_response( $post_id );
+	}
+
+	/**
+	 * Transition args from a request (F10). Only boolean true attests.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return array{attested: bool}
+	 */
+	private function transition_args( $request ): array {
+		return array( 'attested' => true === $request->get_param( 'attested' ) );
 	}
 
 	/**
@@ -375,6 +442,7 @@ class WorkflowController extends AbstractController {
 	public function get_statuses( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Signature required by the REST server.
 		$transitions = array();
 
+		// Site-wide context (F2).
 		foreach ( $this->transitions->map() as $from => $targets ) {
 			foreach ( $targets as $to ) {
 				$transitions[ $from ][] = $this->transitions->describe( $from, $to );
@@ -394,6 +462,10 @@ class WorkflowController extends AbstractController {
 	 * Workflow state schema (D9).
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Added `publish_gate` (E10).
+	 * @since 1.2.0 Added blocked_transitions.
+	 * @since 1.2.0 Added ai_origin.
+	 * @since 1.2.0 Added attestation.
 	 *
 	 * @return array
 	 */
@@ -438,6 +510,7 @@ class WorkflowController extends AbstractController {
 				'status'                => array(
 					'description' => __( 'Workflow status.', 'sapphireit-editorial-workflow' ),
 					'type'        => 'string',
+					// Site-wide context (F2).
 					'enum'        => $this->statuses->slugs(),
 				),
 				'status_label'          => array(
@@ -466,10 +539,39 @@ class WorkflowController extends AbstractController {
 					'description' => __( 'Due date as YYYY-MM-DD, or an empty string.', 'sapphireit-editorial-workflow' ),
 					'type'        => 'string',
 				),
+				'ai_origin'             => array(
+					'description' => __( 'Declared AI use (not detected), and whether the current user may change it.', 'sapphireit-editorial-workflow' ),
+					'type'        => 'object',
+					'readonly'    => true,
+					'context'     => array( 'view', 'edit' ),
+					'properties'  => array(
+						'value'       => array(
+							'type' => 'string',
+							'enum' => array_merge( array( AiOrigin::NOT_DECLARED ), AiOrigin::VALUES ),
+						),
+						'label'       => array( 'type' => 'string' ),
+						'can_declare' => array( 'type' => 'boolean' ),
+					),
+				),
 				'available_transitions' => array(
 					'description' => __( 'Transitions the current user may perform now.', 'sapphireit-editorial-workflow' ),
 					'type'        => 'array',
 					'items'       => $transition,
+					'readonly'    => true,
+				),
+				'blocked_transitions'   => array(
+					'description' => __( 'Transitions an extension refused, with its reason.', 'sapphireit-editorial-workflow' ),
+					'type'        => 'array',
+					'items'       => array(
+						'type'       => 'object',
+						'properties' => array(
+							'slug'    => array( 'type' => 'string' ),
+							'label'   => array( 'type' => 'string' ),
+							'code'    => array( 'type' => 'string' ),
+							'message' => array( 'type' => 'string' ),
+						),
+					),
+					'context'     => array( 'view', 'edit' ),
 					'readonly'    => true,
 				),
 				'capabilities'          => array(
@@ -482,6 +584,38 @@ class WorkflowController extends AbstractController {
 						'can_set_due_date'    => array( 'type' => 'boolean' ),
 						'can_comment'         => array( 'type' => 'boolean' ),
 						'can_view_activity'   => array( 'type' => 'boolean' ),
+					),
+				),
+				'publish_gate'          => array(
+					'description' => __( 'Publish gate state for the current user. Display hint only; publishing is re-checked on save.', 'sapphireit-editorial-workflow' ),
+					'type'        => 'object',
+					'readonly'    => true,
+					'context'     => array( 'view', 'edit' ),
+					'properties'  => array(
+						'mode'    => array(
+							'type' => 'string',
+							'enum' => PublishGate::MODES,
+						),
+						'outcome' => array(
+							'type' => 'string',
+							'enum' => GateDecision::OUTCOMES,
+						),
+					),
+				),
+				'self_approval_blocked' => array(
+					'description' => __( 'Whether the current user is not offered Approve only because they authored this post and self-approval is prevented. Display hint only.', 'sapphireit-editorial-workflow' ),
+					'type'        => 'boolean',
+					'readonly'    => true,
+					'context'     => array( 'view', 'edit' ),
+				),
+				'attestation'           => array(
+					'description' => __( 'Whether approving needs the user to confirm they reviewed the content, and the statement they confirm. Display hint only.', 'sapphireit-editorial-workflow' ),
+					'type'        => 'object',
+					'readonly'    => true,
+					'context'     => array( 'view', 'edit' ),
+					'properties'  => array(
+						'required'  => array( 'type' => 'boolean' ),
+						'statement' => array( 'type' => 'string' ),
 					),
 				),
 			),
@@ -559,7 +693,10 @@ class WorkflowController extends AbstractController {
 	/**
 	 * Wraps the fresh workflow state in a response.
 	 *
+	 * The controller only relays the gate state; PublishGate decides it.
+	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Adds `publish_gate`.
 	 *
 	 * @param int $post_id Post id.
 	 * @return WP_REST_Response|WP_Error 404 when the workflow is no longer accessible.
@@ -574,6 +711,8 @@ class WorkflowController extends AbstractController {
 				array( 'status' => 404 )
 			);
 		}
+
+		$state['publish_gate'] = $this->gate->describe( $post_id, get_current_user_id() );
 
 		return rest_ensure_response( $state );
 	}

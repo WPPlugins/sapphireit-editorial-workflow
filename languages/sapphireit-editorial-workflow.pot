@@ -2,19 +2,20 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SapphireIT Editorial Workflow 1.0.0\n"
+"Project-Id-Version: SapphireIT Editorial Workflow 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sapphireit-editorial-workflow\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-17T17:44:27+00:00\n"
+"POT-Creation-Date: 2026-11-03T17:08:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 "X-Domain: sapphireit-editorial-workflow\n"
 
 #. Plugin Name of the plugin
+#: admin/AdminFooter.php:106
 msgid "SapphireIT Editorial Workflow"
 msgstr ""
 
@@ -26,546 +27,1253 @@ msgstr ""
 msgid "SapphireIT"
 msgstr ""
 
-#: admin/Dashboard.php:122
-#: admin/Dashboard.php:188
-#: includes/Editor/ClassicMetaBox.php:130
-#: assets/build/dashboard.js:186
-#: assets/build/sidebar.js:22
-#: src/dashboard/App.jsx:24
-#: src/sidebar/Sidebar.jsx:52
+#: admin/ActivityExport.php:103
+msgid "Sorry, you are not allowed to export the activity log."
+msgstr ""
+
+#: admin/ActivityExport.php:137
+msgid "Export activity log (CSV)"
+msgstr ""
+
+#: admin/AdminFooter.php:99
+msgid "review"
+msgstr ""
+
+#: admin/AdminFooter.php:100
+#: admin/GettingStartedPage.php:658
+msgid "(opens in a new tab)"
+msgstr ""
+
+#. translators: 1: plugin name, 2: link to the WordPress.org review form, reading "review".
+#: admin/AdminFooter.php:105
+msgid "If %1$s helps your editorial team, please consider leaving a %2$s on WordPress.org. Thank you!"
+msgstr ""
+
+#. translators: %s: plugin version number.
+#: admin/AdminFooter.php:126
+msgid "Version %s"
+msgstr ""
+
+#: admin/AdminShell.php:160
+#: admin/AdminShell.php:164
+#: admin/Dashboard.php:153
+#: admin/GettingStartedPage.php:452
+#: includes/Editor/ClassicMetaBox.php:131
+#: assets/build/sidebar.js:31
+#: src/sidebar/Sidebar.jsx:56
 msgid "Editorial Workflow"
 msgstr ""
 
-#: admin/Dashboard.php:138
+#: admin/Dashboard.php:185
+#: admin/Dashboard.php:239
 msgid "Dashboard"
 msgstr ""
 
-#: admin/Dashboard.php:183
-#: admin/Settings.php:266
+#: admin/Dashboard.php:232
+#: admin/GettingStartedPage.php:212
+#: admin/GovernanceReportPage.php:211
+#: admin/Settings.php:456
 msgid "Sorry, you are not allowed to access this page."
 msgstr ""
 
-#: admin/Settings.php:134
-#: admin/Settings.php:270
-msgid "Editorial Workflow Settings"
+#: admin/Dashboard.php:240
+msgid "Everything moving through the editorial workflow."
 msgstr ""
 
-#: admin/Settings.php:135
+#: admin/GettingStartedPage.php:195
+#: admin/GettingStartedPage.php:196
+#: admin/GettingStartedPage.php:218
+msgid "Getting Started"
+msgstr ""
+
+#: admin/GettingStartedPage.php:219
+msgid "Set up the workflow, learn it from short videos, and find help when you need it."
+msgstr ""
+
+#. translators: 1: number of finished setup steps, 2: number of setup steps.
+#: admin/GettingStartedPage.php:293
+msgid "%1$d of %2$d done"
+msgstr ""
+
+#: admin/GettingStartedPage.php:298
+msgid "Set up your editorial workflow"
+msgstr ""
+
+#: admin/GettingStartedPage.php:314
+msgid "(done)"
+msgstr ""
+
+#: admin/GettingStartedPage.php:347
+msgid "Choose content types"
+msgstr ""
+
+#. translators: %s: list of content type names, e.g. "Posts and Pages".
+#: admin/GettingStartedPage.php:351
+msgid "%s are in the workflow."
+msgstr ""
+
+#: admin/GettingStartedPage.php:352
+msgid "Pick the content types that go through the workflow."
+msgstr ""
+
+#: admin/GettingStartedPage.php:353
+msgid "Change"
+msgstr ""
+
+#: admin/GettingStartedPage.php:353
+#: admin/GettingStartedPage.php:363
+msgid "Open settings"
+msgstr ""
+
+#: admin/GettingStartedPage.php:358
+msgid "Decide how strict publishing is"
+msgstr ""
+
+#: admin/GettingStartedPage.php:361
+msgid "The publish gate is on for at least one content type."
+msgstr ""
+
+#: admin/GettingStartedPage.php:362
+msgid "The publish gate is Off: nothing changes until you choose Log only or Enforce."
+msgstr ""
+
+#: admin/GettingStartedPage.php:368
+msgid "Move your first post to Writing"
+msgstr ""
+
+#: admin/GettingStartedPage.php:371
+msgid "Content is moving through the workflow."
+msgstr ""
+
+#: admin/GettingStartedPage.php:372
+msgid "Open any post. The Workflow panel in the editor sidebar holds status, reviewer and due date."
+msgstr ""
+
+#: admin/GettingStartedPage.php:373
+msgid "Write a post"
+msgstr ""
+
+#: admin/GettingStartedPage.php:461
+msgid "Watch the video tour"
+msgstr ""
+
+#: admin/GettingStartedPage.php:462
+msgid "Statuses, reviewers, due dates and the publish gate, start to finish. Opens on YouTube."
+msgstr ""
+
+#: admin/GettingStartedPage.php:475
+msgid "Video tutorials"
+msgstr ""
+
+#: admin/GettingStartedPage.php:478
+msgid "All tutorials on YouTube"
+msgstr ""
+
+#: admin/GettingStartedPage.php:482
+msgid "Documentation"
+msgstr ""
+
+#: admin/GettingStartedPage.php:485
+msgid "Browse all docs"
+msgstr ""
+
+#: admin/GettingStartedPage.php:496
+msgid "Learn and get help"
+msgstr ""
+
+#: admin/GettingStartedPage.php:497
+msgid "Links open in a new tab."
+msgstr ""
+
+#: admin/GettingStartedPage.php:551
+msgid "Support forum"
+msgstr ""
+
+#: admin/GettingStartedPage.php:551
+msgid "Ask a question or report a bug on WordPress.org."
+msgstr ""
+
+#: admin/GettingStartedPage.php:552
+msgid "Plugin website"
+msgstr ""
+
+#: admin/GettingStartedPage.php:552
+msgid "News, release notes and what is coming next."
+msgstr ""
+
+#: admin/GettingStartedPage.php:553
+msgid "Rate the plugin"
+msgstr ""
+
+#: admin/GettingStartedPage.php:553
+msgid "A review on WordPress.org helps other teams find it."
+msgstr ""
+
+#: admin/GettingStartedPage.php:576
+msgid "Help"
+msgstr ""
+
+#: admin/GettingStartedPage.php:590
+msgid "Any author"
+msgstr ""
+
+#: admin/GettingStartedPage.php:591
+msgid "The author works on it"
+msgstr ""
+
+#: admin/GettingStartedPage.php:592
+msgid "A reviewer reads it"
+msgstr ""
+
+#: admin/GettingStartedPage.php:593
+msgid "An editor signs off"
+msgstr ""
+
+#: admin/GettingStartedPage.php:594
+msgid "It goes live"
+msgstr ""
+
+#: admin/GettingStartedPage.php:617
+msgid "How content moves"
+msgstr ""
+
+#: admin/GettingStartedPage.php:620
+msgid "Needs Changes: a reviewer sends it back to the author, who returns it to Review."
+msgstr ""
+
+#: admin/GovernanceReportPage.php:162
+#: admin/GovernanceReportPage.php:221
+msgid "Governance report"
+msgstr ""
+
+#: admin/GovernanceReportPage.php:222
+msgid "How content reached publication, from the activity log."
+msgstr ""
+
+#: admin/PluginActionLinks.php:78
+#: admin/Settings.php:210
+#: admin/Settings.php:462
+#: assets/build/review-disclosure.js:1
+#: src/blocks/review-disclosure/edit.jsx:37
 msgid "Settings"
 msgstr ""
 
-#: admin/Settings.php:186
+#: admin/Settings.php:209
+msgid "Editorial Workflow Settings"
+msgstr ""
+
+#: admin/Settings.php:263
 msgid "SapphireIT Editorial Workflow settings."
 msgstr ""
 
-#: admin/Settings.php:195
-#: admin/Settings.php:377
+#: admin/Settings.php:274
+#: admin/Settings.php:977
 msgid "Workflow"
 msgstr ""
 
-#: admin/Settings.php:202
-#: admin/Settings.php:308
+#: admin/Settings.php:281
+#: admin/Settings.php:654
 msgid "Enabled content types"
 msgstr ""
 
-#: admin/Settings.php:210
+#: admin/Settings.php:289
+msgid "Self-approval"
+msgstr ""
+
+#: admin/Settings.php:297
+msgid "Publish gate"
+msgstr ""
+
+#: admin/Settings.php:304
+msgid "Require approval to publish"
+msgstr ""
+
+#: admin/Settings.php:312
+msgid "Email notifications"
+msgstr ""
+
+#: admin/Settings.php:319
+#: admin/Settings.php:945
+msgid "Send email when"
+msgstr ""
+
+#: admin/Settings.php:327
+#: admin/Settings.php:334
+msgid "AI use default"
+msgstr ""
+
+#: admin/Settings.php:342
+#: admin/Settings.php:349
+msgid "Review attestation"
+msgstr ""
+
+#: admin/Settings.php:358
+msgid "Front-end disclosure"
+msgstr ""
+
+#: admin/Settings.php:365
+#: assets/build/review-disclosure.js:1
+#: src/blocks/review-disclosure/edit.jsx:65
+msgid "Review disclosure"
+msgstr ""
+
+#: admin/Settings.php:374
+#: admin/Settings.php:381
 msgid "Uninstall"
 msgstr ""
 
-#: admin/Settings.php:242
+#: admin/Settings.php:419
 msgid "The settings were not saved because the submitted data was invalid."
 msgstr ""
 
-#: admin/Settings.php:292
+#: admin/Settings.php:476
+msgid "Settings sections"
+msgstr ""
+
+#: admin/Settings.php:498
+msgid "Save changes"
+msgstr ""
+
+#: admin/Settings.php:638
 msgid "Choose which content goes through the editorial workflow."
 msgstr ""
 
-#: admin/Settings.php:334
-msgid "Turning a content type off stops the workflow for it. Its workflow statuses, reviewers, due dates and activity history are kept, and come back if you turn it on again."
+#: admin/Settings.php:680
+msgid "Turning a content type off stops the workflow for it. Its workflow statuses, reviewers, due dates, publish gate mode and activity history are kept, and come back if you turn it on again."
 msgstr ""
 
-#: admin/Settings.php:350
+#: admin/Settings.php:692
+msgid "No default (Not declared)"
+msgstr ""
+
+#: admin/Settings.php:727
+#: admin/Settings.php:825
+msgid "Enable a content type above first."
+msgstr ""
+
+#: admin/Settings.php:732
+msgid "Recorded on new content of each type when it is created. Authors can change it; every change is logged."
+msgstr ""
+
+#: admin/Settings.php:748
 msgid "Delete all workflow data when the plugin is deleted"
 msgstr ""
 
-#: admin/Settings.php:355
+#: admin/Settings.php:753
 msgid "Warning:"
 msgstr ""
 
-#: admin/Settings.php:356
+#: admin/Settings.php:754
 msgid "this permanently removes the activity history, workflow comments, statuses, reviewers, due dates and the plugin’s capabilities. It cannot be undone. Deactivating the plugin never deletes data."
 msgstr ""
 
-#: admin/Settings.php:392
+#: admin/Settings.php:768
+msgid "Decide whether content has to be approved in the workflow before it can be published. Off changes nothing. Log only lets people publish but records every publish that skipped approval. Enforce blocks publishing until the content is approved; administrators can still publish, and that is recorded."
+msgstr ""
+
+#: admin/Settings.php:773
+msgid "Every publish and unpublish of workflow content is recorded in its activity history in all three modes. Changes written straight to the database by other code are not covered."
+msgstr ""
+
+#: admin/Settings.php:787
+msgid "Off"
+msgstr ""
+
+#: admin/Settings.php:788
+msgid "Log only"
+msgstr ""
+
+#: admin/Settings.php:789
+msgid "Enforce"
+msgstr ""
+
+#: admin/Settings.php:841
+msgid "Prevent people from approving their own content"
+msgstr ""
+
+#: admin/Settings.php:846
+msgid "When this is on, nobody can move content they wrote to Approved, administrators included. Someone else with approval rights has to approve it. “Wrote” means the author set on the post."
+msgstr ""
+
+#: admin/Settings.php:862
+msgid "Require approvers to confirm they reviewed the content"
+msgstr ""
+
+#: admin/Settings.php:867
+msgid "When this is on, approving needs an explicit confirmation, which is stored with the approval in the activity log."
+msgstr ""
+
+#: admin/Settings.php:883
+msgid "Show review disclosures on published content"
+msgstr ""
+
+#: admin/Settings.php:888
+msgid "Enables the Review disclosure block and the [sit_cwm_review_disclosure] shortcode. They show who approved the content and when, plus its declared AI use."
+msgstr ""
+
+#: admin/Settings.php:905
+msgid "Your name"
+msgstr ""
+
+#: admin/Settings.php:910
+msgid "Preview"
+msgstr ""
+
+#. translators: 1: approver's display name, 2: approval date.
+#: admin/Settings.php:913
+#: includes/Disclosure/ReviewDisclosure.php:154
+msgid "Reviewed by %1$s on %2$s."
+msgstr ""
+
+#: admin/Settings.php:917
+#: includes/Disclosure/ReviewDisclosure.php:186
+msgid "This content was created with AI assistance and reviewed by a person."
+msgstr ""
+
+#: admin/Settings.php:931
+msgid "Send an email when these workflow events happen. Nobody is emailed about their own actions, and comment text is only included for people allowed to read the activity history."
+msgstr ""
+
+#: admin/Settings.php:994
 msgid "Draft, Writing and Review: users who can change the workflow (by default administrators, editors, authors and contributors)."
 msgstr ""
 
-#: admin/Settings.php:393
+#: admin/Settings.php:995
 msgid "Needs Changes: users who can review content (by default administrators and editors)."
 msgstr ""
 
-#: admin/Settings.php:394
+#: admin/Settings.php:996
 msgid "Approved: users who can approve content (by default administrators and editors)."
 msgstr ""
 
-#: admin/Settings.php:395
+#: admin/Settings.php:997
 msgid "Published: users who can approve content and can also publish that post."
 msgstr ""
 
-#: admin/Settings.php:396
+#: admin/Settings.php:998
 msgid "Reviewers and due dates: users who can assign reviewers (by default administrators and editors)."
 msgstr ""
 
-#: admin/Settings.php:399
+#: admin/Settings.php:1001
 msgid "Draft → Writing → Review → Approved → Published. A reviewer can send content in Review back to Needs Changes, which returns to Writing. Published content starts a new cycle in Writing."
 msgstr ""
 
-#: admin/Settings.php:407
+#: admin/Settings.php:1009
 msgid "Every action also requires permission to edit that piece of content. See WORKFLOW.md in the plugin folder for the full reference."
 msgstr ""
 
-#: admin/Settings.php:425
+#: admin/Settings.php:1010
+msgid "Publish gate: Off changes nothing, Log only records every publish that skipped approval, and Enforce blocks publishing until the content is approved. Administrators can still publish, and that is recorded."
+msgstr ""
+
+#: admin/Settings.php:1011
+msgid "Self-approval: when prevented, nobody can move content they wrote to Approved, administrators included, and the author is not offered as its reviewer. Someone else with approval rights has to approve it."
+msgstr ""
+
+#: admin/Settings.php:1012
+msgid "Email notifications: each event can be switched on separately. Nobody is emailed about their own actions, and comment text is only included for people allowed to read the activity history."
+msgstr ""
+
+#: admin/Settings.php:1013
+msgid "AI use is declared by people or tools, never detected."
+msgstr ""
+
+#: admin/Settings.php:1014
+msgid "Review attestation: when required, approving needs an explicit confirmation that the content was reviewed. The confirmation is stored with the approval in the activity log."
+msgstr ""
+
+#: admin/Settings.php:1015
+msgid "Front-end disclosure: when on, the Review disclosure block and shortcode show who approved published content and when, plus its declared AI use. They show nothing until the content is approved and published."
+msgstr ""
+
+#: admin/Settings.php:1033
 msgid "(not supported: kept because it is already enabled; once turned off it will not be offered again)"
 msgstr ""
 
-#: admin/Settings.php:441
+#: admin/Settings.php:1049
 msgid "The enabled content types were not changed because the submitted value was invalid."
 msgstr ""
 
-#: admin/Settings.php:461
+#: admin/Settings.php:1069
 msgid "Content types that do not exist were ignored."
 msgstr ""
 
-#: includes/Content/PostMeta.php:135
+#: admin/Settings.php:1092
+msgid "The publish gate settings were not changed because the submitted value was invalid."
+msgstr ""
+
+#: admin/Settings.php:1120
+msgid "Publish gate settings for unknown content types or modes were ignored."
+msgstr ""
+
+#: admin/Settings.php:1144
+msgid "The AI use defaults were not changed because the submitted value was invalid."
+msgstr ""
+
+#: admin/Settings.php:1175
+msgid "AI use defaults for unknown content types or values were ignored."
+msgstr ""
+
+#: includes/Content/PostMeta.php:146
 msgid "Editorial workflow status."
 msgstr ""
 
-#: includes/Content/PostMeta.php:161
+#: includes/Content/PostMeta.php:173
 msgid "User id of the assigned reviewer; 0 when none."
 msgstr ""
 
-#: includes/Content/PostMeta.php:180
+#: includes/Content/PostMeta.php:192
 msgid "Workflow due date (Y-m-d); empty when none."
 msgstr ""
 
-#: includes/Editor/ClassicMetaBox.php:154
+#: includes/Content/PostMeta.php:211
+msgid "User id that scheduled this post under the publish gate bypass; 0 when none."
+msgstr ""
+
+#: includes/Content/PostMeta.php:229
+msgid "Declared AI use; empty when not declared."
+msgstr ""
+
+#: includes/Disclosure/ReviewDisclosure.php:185
+msgid "This content was written by a person."
+msgstr ""
+
+#: includes/Disclosure/ReviewDisclosure.php:187
+msgid "This content was generated with AI and reviewed by a person."
+msgstr ""
+
+#: includes/Editor/ClassicMetaBox.php:155
 msgid "The editorial workflow needs JavaScript."
 msgstr ""
 
-#: includes/REST/AbstractController.php:130
-#: includes/REST/PostsController.php:340
-#: includes/REST/WorkflowController.php:413
+#: includes/Governance/AiOrigin.php:84
+#: assets/build/classic.js:1
+#: assets/build/dashboard.js:185
+#: assets/build/report.js:1
+#: assets/build/sidebar.js:1
+#: src/sidebar/components/AiOriginControl.jsx:65
+#: src/utils/aiOrigin.js:42
+msgid "Not declared"
+msgstr ""
+
+#: includes/Governance/AiOrigin.php:114
+#: assets/build/classic.js:1
+#: assets/build/dashboard.js:185
+#: assets/build/report.js:1
+#: assets/build/sidebar.js:1
+#: src/utils/aiOrigin.js:27
+msgid "Human-written"
+msgstr ""
+
+#: includes/Governance/AiOrigin.php:115
+#: assets/build/classic.js:1
+#: assets/build/dashboard.js:185
+#: assets/build/report.js:1
+#: assets/build/sidebar.js:1
+#: src/utils/aiOrigin.js:28
+msgid "AI-assisted"
+msgstr ""
+
+#: includes/Governance/AiOrigin.php:116
+#: assets/build/classic.js:1
+#: assets/build/dashboard.js:185
+#: assets/build/report.js:1
+#: assets/build/sidebar.js:1
+#: src/utils/aiOrigin.js:29
+msgid "AI-generated"
+msgstr ""
+
+#: includes/Governance/Attestation.php:82
+msgid "I confirm I have reviewed this content and approve it for publication."
+msgstr ""
+
+#: includes/Notifications/MessageBuilder.php:116
+#: assets/build/dashboard.js:157
+#: src/utils/format.js:87
+msgid "(no title)"
+msgstr ""
+
+#. translators: 1: site name, 2: post title
+#: includes/Notifications/MessageBuilder.php:124
+msgid "[%1$s] Review assigned: %2$s"
+msgstr ""
+
+#. translators: 1: name of the person who assigned the review, 2: post title
+#: includes/Notifications/MessageBuilder.php:126
+msgid "%1$s asked you to review “%2$s”."
+msgstr ""
+
+#. translators: 1: site name, 2: post title
+#: includes/Notifications/MessageBuilder.php:130
+msgid "[%1$s] Ready for review: %2$s"
+msgstr ""
+
+#. translators: 1: name of the person who submitted the content, 2: post title
+#: includes/Notifications/MessageBuilder.php:132
+msgid "%1$s submitted “%2$s” for review."
+msgstr ""
+
+#. translators: 1: site name, 2: post title
+#: includes/Notifications/MessageBuilder.php:136
+msgid "[%1$s] Changes requested: %2$s"
+msgstr ""
+
+#. translators: 1: name of the person who asked for changes, 2: post title
+#: includes/Notifications/MessageBuilder.php:138
+msgid "%1$s asked for changes to “%2$s”."
+msgstr ""
+
+#. translators: 1: site name, 2: post title
+#: includes/Notifications/MessageBuilder.php:142
+msgid "[%1$s] Approved: %2$s"
+msgstr ""
+
+#. translators: 1: name of the person who approved the content, 2: post title
+#: includes/Notifications/MessageBuilder.php:144
+msgid "%1$s approved “%2$s”."
+msgstr ""
+
+#. translators: 1: site name, 2: post title
+#: includes/Notifications/MessageBuilder.php:148
+msgid "[%1$s] New comment: %2$s"
+msgstr ""
+
+#. translators: 1: name of the commenter, 2: post title. The comment text follows on the next lines.
+#: includes/Notifications/MessageBuilder.php:153
+msgid "%1$s commented on “%2$s”:"
+msgstr ""
+
+#. translators: 1: name of the commenter, 2: post title
+#: includes/Notifications/MessageBuilder.php:156
+msgid "%1$s added a workflow comment to “%2$s”."
+msgstr ""
+
+#. translators: %s: URL of the post's edit screen
+#: includes/Notifications/MessageBuilder.php:166
+msgid "Open it: %s"
+msgstr ""
+
+#. translators: %s: site name
+#: includes/Notifications/MessageBuilder.php:168
+msgid "You are receiving this because email notifications are turned on for %s."
+msgstr ""
+
+#: includes/Notifications/MessageBuilder.php:214
+#: assets/build/classic.js:8
+#: assets/build/sidebar.js:8
+#: src/components/ActivityItem.jsx:82
+msgid "System"
+msgstr ""
+
+#: includes/Notifications/MessageBuilder.php:223
+#: assets/build/classic.js:8
+#: assets/build/sidebar.js:8
+#: src/components/ActivityItem.jsx:85
+msgid "Someone"
+msgstr ""
+
+#: includes/Notifications/NotificationEvents.php:92
+msgid "A reviewer is assigned (sent to the reviewer)"
+msgstr ""
+
+#: includes/Notifications/NotificationEvents.php:93
+msgid "Content is submitted for review (sent to the assigned reviewer)"
+msgstr ""
+
+#: includes/Notifications/NotificationEvents.php:94
+msgid "Changes are requested (sent to the author)"
+msgstr ""
+
+#: includes/Notifications/NotificationEvents.php:95
+msgid "Content is approved (sent to the author)"
+msgstr ""
+
+#: includes/Notifications/NotificationEvents.php:96
+msgid "A workflow comment is added (sent to the author and the reviewer)"
+msgstr ""
+
+#: includes/Publishing/Layers/RestLayer.php:337
+msgid "This content has to be approved in the editorial workflow before it can be published."
+msgstr ""
+
+#. translators: 1: post title, 2: post status label, e.g. "Draft".
+#: includes/Publishing/RefusalNotices.php:153
+msgid "“%1$s” was not published: it has to be approved in the editorial workflow first. It was saved as %2$s."
+msgstr ""
+
+#: includes/REST/AbstractController.php:133
+#: includes/REST/PostsController.php:458
+#: includes/REST/WorkflowController.php:485
 msgid "Post ID."
 msgstr ""
 
-#: includes/REST/AbstractController.php:149
+#: includes/REST/AbstractController.php:152
 msgid "Current page of the collection."
 msgstr ""
 
-#: includes/REST/AbstractController.php:157
+#: includes/REST/AbstractController.php:160
 msgid "Maximum number of items to return."
 msgstr ""
 
-#: includes/REST/AbstractController.php:212
-#: includes/REST/BatchController.php:216
-#: includes/Workflow/WorkflowManager.php:430
+#: includes/REST/AbstractController.php:215
+#: includes/REST/BatchController.php:223
+#: includes/Workflow/WorkflowManager.php:544
 msgid "The due date must be a valid date in YYYY-MM-DD format."
 msgstr ""
 
-#: includes/REST/AbstractController.php:249
-#: includes/REST/WorkflowController.php:573
-#: includes/Workflow/WorkflowManager.php:584
+#: includes/REST/AbstractController.php:252
+#: includes/REST/WorkflowController.php:710
+#: includes/Workflow/WorkflowManager.php:843
 msgid "No workflow was found for this content."
 msgstr ""
 
-#: includes/REST/AbstractController.php:297
+#: includes/REST/AbstractController.php:300
 msgid "You must be logged in to access workflows."
 msgstr ""
 
-#: includes/REST/AbstractController.php:312
-#: includes/Workflow/WorkflowManager.php:637
+#: includes/REST/AbstractController.php:315
+#: includes/Workflow/PermissionManager.php:723
+#: includes/Workflow/WorkflowManager.php:896
 msgid "You are not allowed to perform this workflow action."
 msgstr ""
 
-#: includes/REST/ActivityController.php:149
+#: includes/REST/ActivityController.php:150
 msgid "Comment text; post-safe HTML is kept."
 msgstr ""
 
-#: includes/REST/ActivityController.php:174
+#: includes/REST/ActivityController.php:175
 msgid "Limit to one activity action."
 msgstr ""
 
 #. translators: %d: Maximum number of characters.
-#: includes/REST/ActivityController.php:206
+#: includes/REST/ActivityController.php:207
 msgid "The comment cannot be longer than %d characters."
 msgstr ""
 
-#: includes/REST/ActivityController.php:214
-#: includes/Workflow/WorkflowManager.php:489
+#: includes/REST/ActivityController.php:215
+#: includes/Workflow/WorkflowManager.php:604
 msgid "The comment cannot be empty."
 msgstr ""
 
-#: includes/REST/ActivityController.php:343
-#: includes/Workflow/WorkflowManager.php:652
+#: includes/REST/ActivityController.php:344
+#: includes/Workflow/WorkflowManager.php:911
 msgid "The workflow could not be saved. Please try again."
 msgstr ""
 
-#: includes/REST/ActivityController.php:377
+#: includes/REST/ActivityController.php:379
 msgid "Activity ID."
 msgstr ""
 
-#: includes/REST/ActivityController.php:382
+#: includes/REST/ActivityController.php:384
 msgid "Action slug."
 msgstr ""
 
-#: includes/REST/ActivityController.php:387
+#: includes/REST/ActivityController.php:389
 msgid "Action label."
 msgstr ""
 
-#: includes/REST/ActivityController.php:396
+#: includes/REST/ActivityController.php:398
 msgid "Comment text, post-safe HTML."
 msgstr ""
 
-#: includes/REST/ActivityController.php:400
+#: includes/REST/ActivityController.php:402
 msgid "Creation time, ISO 8601, UTC."
 msgstr ""
 
-#: includes/REST/ActivityController.php:406
+#: includes/REST/ActivityController.php:408
 msgid "Creation time relative to now."
 msgstr ""
 
-#: includes/REST/ActivityController.php:411
+#: includes/REST/ActivityController.php:413
 msgid "Acting user ID; 0 for the system."
 msgstr ""
 
-#: includes/REST/ActivityController.php:416
+#: includes/REST/ActivityController.php:418
 msgid "Acting user; null for the system or a deleted user."
 msgstr ""
 
+#: includes/REST/ActivityController.php:431
+msgid "Workflow status slug at the time of a publication event; null for other entries."
+msgstr ""
+
+#: includes/REST/ActivityController.php:437
+msgid "Workflow status label at the time of a publication event; null for other entries."
+msgstr ""
+
+#: includes/REST/ActivityController.php:443
+msgid "Why a publish went ahead without approval: log_only, capability or error; null otherwise."
+msgstr ""
+
+#: includes/REST/ActivityController.php:449
+msgid "True when the approver confirmed they reviewed the content; null otherwise."
+msgstr ""
+
+#: includes/REST/ActivityController.php:455
+msgid "The statement the approver confirmed, plain text; null otherwise."
+msgstr ""
+
+#: includes/REST/ActivityController.php:461
+msgid "How an AI use change arrived: workflow, post_api, or default (set by the post type's default in Settings, not by the user); null for other entries."
+msgstr ""
+
 #. translators: %s: Human-readable time difference, e.g. "2 hours".
-#: includes/REST/ActivityFormatter.php:122
+#: includes/REST/ActivityFormatter.php:137
 msgid "%s ago"
 msgstr ""
 
-#: includes/REST/ActivityFormatter.php:141
+#: includes/REST/ActivityFormatter.php:184
 msgid "Status changed"
 msgstr ""
 
-#: includes/REST/ActivityFormatter.php:142
+#: includes/REST/ActivityFormatter.php:185
 msgid "Reviewer assigned"
 msgstr ""
 
-#: includes/REST/ActivityFormatter.php:143
+#: includes/REST/ActivityFormatter.php:186
 msgid "Reviewer removed"
 msgstr ""
 
-#: includes/REST/ActivityFormatter.php:144
+#: includes/REST/ActivityFormatter.php:187
 msgid "Due date set"
 msgstr ""
 
-#: includes/REST/ActivityFormatter.php:145
+#: includes/REST/ActivityFormatter.php:188
 msgid "Due date removed"
 msgstr ""
 
-#: includes/REST/ActivityFormatter.php:146
+#: includes/REST/ActivityFormatter.php:189
 msgid "Comment added"
 msgstr ""
 
-#: includes/REST/ActivityFormatter.php:188
+#: includes/REST/ActivityFormatter.php:190
+msgid "AI use declared"
+msgstr ""
+
+#: includes/REST/ActivityFormatter.php:191
+msgid "Published"
+msgstr ""
+
+#: includes/REST/ActivityFormatter.php:192
+msgid "Unpublished"
+msgstr ""
+
+#: includes/REST/ActivityFormatter.php:193
+#: assets/build/report.js:5
+#: src/report/App.jsx:290
+msgid "Publishing blocked"
+msgstr ""
+
+#: includes/REST/ActivityFormatter.php:194
+#: assets/build/report.js:5
+#: src/report/App.jsx:268
+msgid "Published without approval"
+msgstr ""
+
+#: includes/REST/ActivityFormatter.php:242
 msgid "Deleted user"
 msgstr ""
 
-#: includes/REST/BatchController.php:116
+#: includes/REST/ActivityFormatter.php:272
+msgid "New"
+msgstr ""
+
+#: includes/REST/AiOriginField.php:101
+msgid "Declared AI use (not detected)."
+msgstr ""
+
+#: includes/REST/BatchController.php:118
 msgid "IDs of the posts to update; duplicates are processed once."
 msgstr ""
 
-#: includes/REST/BatchController.php:129
+#: includes/REST/BatchController.php:131
 msgid "Bulk action to apply."
 msgstr ""
 
-#: includes/REST/BatchController.php:137
-msgid "Action payload: status, reviewer_id or due_date, matching the action."
+#: includes/REST/BatchController.php:139
+msgid "Action payload: status, reviewer_id or due_date, matching the action. A status change may add attested."
+msgstr ""
+
+#: includes/REST/BatchController.php:157
+msgid "With a status change: whether the user confirms they reviewed every post. Required to approve when the site requires attestation."
 msgstr ""
 
 #. translators: %s: Payload key, e.g. "status".
-#: includes/REST/BatchController.php:205
+#: includes/REST/BatchController.php:212
 msgid "The payload must include %s for this action."
 msgstr ""
 
-#: includes/REST/BatchController.php:315
+#: includes/REST/BatchController.php:327
 msgid "IDs of the posts that were updated."
 msgstr ""
 
-#: includes/REST/BatchController.php:321
+#: includes/REST/BatchController.php:333
 msgid "Posts that were not updated, with the reason."
 msgstr ""
 
-#: includes/REST/BatchController.php:335
+#: includes/REST/BatchController.php:347
 msgid "Fresh workflow state of every updated post."
 msgstr ""
 
-#: includes/REST/PostsController.php:175
+#: includes/REST/PostsController.php:240
+msgid "Content in Review."
+msgstr ""
+
+#: includes/REST/PostsController.php:241
+msgid "Content in Review with the current user as reviewer."
+msgstr ""
+
+#: includes/REST/PostsController.php:242
+msgid "Content in Needs Changes."
+msgstr ""
+
+#: includes/REST/PostsController.php:243
+msgid "Content past its due date and not in a final status."
+msgstr ""
+
+#: includes/REST/PostsController.php:244
+msgid "Content Approved in the workflow and not yet Published."
+msgstr ""
+
+#: includes/REST/PostsController.php:268
 msgid "Limit to posts matching a search."
 msgstr ""
 
-#: includes/REST/PostsController.php:182
+#: includes/REST/PostsController.php:275
 msgid "Limit to one or more workflow statuses."
 msgstr ""
 
-#: includes/REST/PostsController.php:192
+#: includes/REST/PostsController.php:286
 msgid "Limit to posts with this reviewer; 0 for posts without one."
 msgstr ""
 
-#: includes/REST/PostsController.php:199
+#: includes/REST/PostsController.php:293
 msgid "Limit to posts by this author."
 msgstr ""
 
-#: includes/REST/PostsController.php:206
+#: includes/REST/PostsController.php:300
 msgid "Limit to one workflow-enabled post type."
 msgstr ""
 
-#: includes/REST/PostsController.php:212
+#: includes/REST/PostsController.php:306
 msgid "Limit to posts due on or before this date (YYYY-MM-DD)."
 msgstr ""
 
-#: includes/REST/PostsController.php:213
+#: includes/REST/PostsController.php:307
 msgid "Limit to posts due on or after this date (YYYY-MM-DD)."
 msgstr ""
 
-#: includes/REST/PostsController.php:215
+#: includes/REST/PostsController.php:309
 msgid "Limit to posts whose due date has passed, in the site timezone, before the workflow completed."
 msgstr ""
 
-#: includes/REST/PostsController.php:221
+#: includes/REST/PostsController.php:315
 msgid "Sort column."
 msgstr ""
 
-#: includes/REST/PostsController.php:229
+#: includes/REST/PostsController.php:323
 msgid "Sort direction."
 msgstr ""
 
-#: includes/REST/PostsController.php:345
+#: includes/REST/PostsController.php:463
 msgid "Raw post title; escape at output."
 msgstr ""
 
-#: includes/REST/PostsController.php:350
-#: includes/REST/WorkflowController.php:423
+#: includes/REST/PostsController.php:468
+#: includes/REST/WorkflowController.php:495
 msgid "Post type."
 msgstr ""
 
-#: includes/REST/PostsController.php:355
-#: includes/REST/WorkflowController.php:428
+#: includes/REST/PostsController.php:473
+#: includes/REST/WorkflowController.php:500
 msgid "Native WordPress post status, separate from the workflow status."
 msgstr ""
 
-#: includes/REST/PostsController.php:360
+#: includes/REST/PostsController.php:478
 msgid "Post author."
 msgstr ""
 
-#: includes/REST/PostsController.php:369
-#: includes/REST/WorkflowController.php:439
+#: includes/REST/PostsController.php:487
+#: includes/REST/WorkflowController.php:511
 msgid "Workflow status."
 msgstr ""
 
-#: includes/REST/PostsController.php:375
-#: includes/REST/WorkflowController.php:444
+#: includes/REST/PostsController.php:494
+#: includes/REST/WorkflowController.php:517
 msgid "Workflow status label."
 msgstr ""
 
-#: includes/REST/PostsController.php:380
-#: includes/REST/WorkflowController.php:449
+#: includes/REST/PostsController.php:499
+#: includes/REST/WorkflowController.php:522
 msgid "Whether the stored workflow status is no longer registered and the default status is reported instead."
 msgstr ""
 
-#: includes/REST/PostsController.php:384
-#: includes/REST/WorkflowController.php:454
+#: includes/REST/PostsController.php:503
+#: includes/REST/WorkflowController.php:527
 msgid "Assigned reviewer."
 msgstr ""
 
-#: includes/REST/PostsController.php:386
-#: includes/REST/WorkflowController.php:466
+#: includes/REST/PostsController.php:505
+#: includes/REST/WorkflowController.php:539
 msgid "Due date as YYYY-MM-DD, or an empty string."
 msgstr ""
 
-#: includes/REST/PostsController.php:391
+#: includes/REST/PostsController.php:510
 msgid "Whether the due date has passed before the workflow completed."
 msgstr ""
 
-#: includes/REST/PostsController.php:396
+#: includes/REST/PostsController.php:515
+msgid "Declared AI use (not detected), or an empty string when nothing was declared."
+msgstr ""
+
+#: includes/REST/PostsController.php:521
 msgid "Most recent activity entry, shaped like the activity route items."
 msgstr ""
 
-#: includes/REST/PostsController.php:401
+#: includes/REST/PostsController.php:526
 msgid "Edit screen URL; empty when the user cannot edit the post."
 msgstr ""
 
-#: includes/REST/PostsController.php:406
-#: includes/REST/WorkflowController.php:470
+#: includes/REST/PostsController.php:531
+#: includes/REST/WorkflowController.php:557
 msgid "Transitions the current user may perform now."
 msgstr ""
 
-#: includes/REST/PostsController.php:420
-#: includes/REST/WorkflowController.php:476
+#: includes/REST/PostsController.php:545
+#: includes/REST/WorkflowController.php:578
 msgid "What the current user may do on this post. Display hints only."
 msgstr ""
 
-#: includes/REST/UserController.php:99
+#: includes/REST/ReportsController.php:81
+#: includes/REST/ReportsController.php:143
+msgid "Period covered, in days."
+msgstr ""
+
+#: includes/REST/ReportsController.php:149
+msgid "Start of the period: midnight UTC, period_days days ago."
+msgstr ""
+
+#: includes/REST/ReportsController.php:155
+msgid "When the report was computed, UTC."
+msgstr ""
+
+#: includes/REST/ReportsController.php:161
+msgid "Publications in the period."
+msgstr ""
+
+#: includes/REST/ReportsController.php:172
+msgid "Publish gate refusals and bypasses in the period."
+msgstr ""
+
+#: includes/REST/ReportsController.php:181
+msgid "Declared AI use: of current content, and at publication in the period."
+msgstr ""
+
+#: includes/REST/ReportsController.php:190
+msgid "Overdue reviews, site-wide."
+msgstr ""
+
+#: includes/REST/UserController.php:100
 msgid "Limit to users whose name matches."
 msgstr ""
 
-#: includes/REST/UserController.php:107
+#: includes/REST/UserController.php:108
 msgid "Limit to users who can review this post."
 msgstr ""
 
-#: includes/REST/UserController.php:272
+#: includes/REST/UserController.php:283
 msgid "User ID."
 msgstr ""
 
-#: includes/REST/UserController.php:277
+#: includes/REST/UserController.php:288
 msgid "Display name."
 msgstr ""
 
-#: includes/REST/UserController.php:282
+#: includes/REST/UserController.php:293
 msgid "Avatar URL."
 msgstr ""
 
-#: includes/REST/WorkflowController.php:155
+#: includes/REST/WorkflowController.php:181
 msgid "Target workflow status."
 msgstr ""
 
-#: includes/REST/WorkflowController.php:163
+#: includes/REST/WorkflowController.php:189
 msgid "Workflow status the client saw as current. Required with status."
 msgstr ""
 
-#: includes/REST/WorkflowController.php:171
+#: includes/REST/WorkflowController.php:197
 msgid "Reviewer user ID; 0 clears the reviewer."
 msgstr ""
 
-#: includes/REST/WorkflowController.php:179
+#: includes/REST/WorkflowController.php:205
 msgid "Due date as YYYY-MM-DD; an empty string clears it."
 msgstr ""
 
+#: includes/REST/WorkflowController.php:212
+msgid "Declared AI use (not detected). Can be changed but not withdrawn."
+msgstr ""
+
+#: includes/REST/WorkflowController.php:220
+msgid "Whether the user confirms they reviewed the content. Required to approve when the site requires attestation."
+msgstr ""
+
 #. translators: %s: Comma-separated parameter names.
-#: includes/REST/WorkflowController.php:277
-#: includes/REST/WorkflowController.php:307
+#: includes/REST/WorkflowController.php:324
+#: includes/REST/WorkflowController.php:356
 msgid "Missing parameter(s): %s"
 msgstr ""
 
-#: includes/REST/WorkflowController.php:418
+#: includes/REST/WorkflowController.php:490
 msgid "Post title."
 msgstr ""
 
-#: includes/REST/WorkflowController.php:433
+#: includes/REST/WorkflowController.php:505
 msgid "Edit screen URL."
 msgstr ""
 
-#: includes/REST/WorkflowController.php:507
+#: includes/REST/WorkflowController.php:543
+msgid "Declared AI use (not detected), and whether the current user may change it."
+msgstr ""
+
+#: includes/REST/WorkflowController.php:563
+msgid "Transitions an extension refused, with its reason."
+msgstr ""
+
+#: includes/REST/WorkflowController.php:590
+msgid "Publish gate state for the current user. Display hint only; publishing is re-checked on save."
+msgstr ""
+
+#: includes/REST/WorkflowController.php:606
+msgid "Whether the current user is not offered Approve only because they authored this post and self-approval is prevented. Display hint only."
+msgstr ""
+
+#: includes/REST/WorkflowController.php:612
+msgid "Whether approving needs the user to confirm they reviewed the content, and the statement they confirm. Display hint only."
+msgstr ""
+
+#: includes/REST/WorkflowController.php:641
 msgid "Status of managed content that has none stored yet."
 msgstr ""
 
-#: includes/REST/WorkflowController.php:512
+#: includes/REST/WorkflowController.php:646
 msgid "Registered workflow statuses, in display order."
 msgstr ""
 
-#: includes/REST/WorkflowController.php:528
+#: includes/REST/WorkflowController.php:662
 msgid "Transition map: source status slug to the moves the workflow allows from it, whoever the user is."
 msgstr ""
 
 #. translators: %d: Maximum number of items in one batch.
-#: includes/Workflow/BulkProcessor.php:125
+#: includes/Workflow/BulkProcessor.php:130
 msgid "A batch must contain between 1 and %d items."
 msgstr ""
 
-#: includes/Workflow/BulkProcessor.php:133
+#: includes/Workflow/BulkProcessor.php:138
 msgid "The bulk action or its payload is not valid."
 msgstr ""
 
-#: includes/Workflow/BulkProcessor.php:302
+#: includes/Workflow/BulkProcessor.php:313
 msgid "No workflow content was found with this ID."
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:317
+#: includes/Workflow/StatusManager.php:405
 msgctxt "workflow status"
 msgid "Draft"
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:318
+#: includes/Workflow/StatusManager.php:406
 msgid "Not yet started in the workflow."
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:325
+#: includes/Workflow/StatusManager.php:413
 msgctxt "workflow status"
 msgid "Writing"
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:326
+#: includes/Workflow/StatusManager.php:414
 msgid "The author is working on the content."
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:333
+#: includes/Workflow/StatusManager.php:421
 msgctxt "workflow status"
 msgid "Review"
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:334
+#: includes/Workflow/StatusManager.php:422
 msgid "Awaiting reviewer feedback."
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:341
+#: includes/Workflow/StatusManager.php:429
 msgctxt "workflow status"
 msgid "Needs Changes"
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:342
+#: includes/Workflow/StatusManager.php:430
 msgid "Sent back to the author for changes."
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:349
+#: includes/Workflow/StatusManager.php:437
 msgctxt "workflow status"
 msgid "Approved"
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:350
+#: includes/Workflow/StatusManager.php:438
 msgid "Cleared for publication."
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:357
+#: includes/Workflow/StatusManager.php:445
 msgctxt "workflow status"
 msgid "Published"
 msgstr ""
 
-#: includes/Workflow/StatusManager.php:358
+#: includes/Workflow/StatusManager.php:446
 msgid "Published; the workflow cycle is complete."
 msgstr ""
 
-#: includes/Workflow/WorkflowManager.php:370
+#: includes/Workflow/WorkflowManager.php:474
 msgid "The selected reviewer does not exist."
 msgstr ""
 
-#: includes/Workflow/WorkflowManager.php:378
+#: includes/Workflow/WorkflowManager.php:482
 msgid "The selected user is not allowed to review content."
 msgstr ""
 
-#: includes/Workflow/WorkflowManager.php:538
+#: includes/Workflow/WorkflowManager.php:497
+msgid "The author can't review their own content while self-approval is prevented."
+msgstr ""
+
+#: includes/Workflow/WorkflowManager.php:660
+msgid "Choose Human-written, AI-assisted or AI-generated."
+msgstr ""
+
+#: includes/Workflow/WorkflowManager.php:731
 msgid "The workflow status was changed by someone else. Reload and try again."
 msgstr ""
 
-#: includes/Workflow/WorkflowManager.php:546
+#: includes/Workflow/WorkflowManager.php:739
 msgid "The requested workflow status does not exist."
 msgstr ""
 
-#: includes/Workflow/WorkflowManager.php:554
+#: includes/Workflow/WorkflowManager.php:747
 msgid "This workflow transition is not allowed."
 msgstr ""
 
+#: includes/Workflow/WorkflowManager.php:763
+msgid "You can't approve content you wrote. Another reviewer has to approve it."
+msgstr ""
+
+#: includes/Workflow/WorkflowManager.php:775
+msgid "Confirm that you reviewed this content before approving it."
+msgstr ""
+
 #. translators: 1: Required PHP version, 2: Current PHP version.
-#: sapphireit-editorial-workflow.php:114
+#: sapphireit-editorial-workflow.php:249
 msgid "SapphireIT Editorial Workflow requires PHP %1$s or higher. This site runs PHP %2$s, so the plugin is not loaded."
 msgstr ""
 
 #: assets/build/classic.js:1
 #: assets/build/dashboard.js:157
-#: assets/build/dashboard.js:186
+#: assets/build/dashboard.js:188
+#: assets/build/report.js:1
 #: assets/build/sidebar.js:1
 #: src/api/client.js:125
 #: src/api/client.js:162
@@ -575,9 +1283,27 @@ msgstr ""
 
 #: assets/build/classic.js:1
 #: assets/build/dashboard.js:157
+#: assets/build/report.js:1
 #: assets/build/sidebar.js:1
 #: src/api/client.js:141
 msgid "Couldn’t reach the server. Check your connection and try again."
+msgstr ""
+
+#: assets/build/classic.js:1
+#: assets/build/sidebar.js:1
+#: src/sidebar/components/AiOriginControl.jsx:38
+msgid "Declare how this content was made. This is recorded in the activity log; it is not detected automatically."
+msgstr ""
+
+#: assets/build/classic.js:1
+#: assets/build/dashboard.js:188
+#: assets/build/report.js:1
+#: assets/build/sidebar.js:1
+#: src/dashboard/fields.js:275
+#: src/report/Breakdown.jsx:135
+#: src/sidebar/components/AiOriginControl.jsx:47
+#: src/sidebar/components/AiOriginControl.jsx:76
+msgid "AI use"
 msgstr ""
 
 #: assets/build/classic.js:1
@@ -599,16 +1325,18 @@ msgid "Add comment"
 msgstr ""
 
 #: assets/build/classic.js:1
-#: assets/build/dashboard.js:183
+#: assets/build/dashboard.js:186
 #: assets/build/sidebar.js:1
-#: src/dashboard/fields.js:146
+#: src/dashboard/fields.js:148
 #: src/sidebar/components/DueDateControl.jsx:82
 msgid "No due date"
 msgstr ""
 
 #. translators: %s: Due date.
 #: assets/build/classic.js:2
+#: assets/build/dashboard.js:186
 #: assets/build/sidebar.js:2
+#: src/dashboard/fields.js:163
 #: src/sidebar/components/DueDateControl.jsx:88
 msgid "%s (overdue)"
 msgstr ""
@@ -646,20 +1374,20 @@ msgstr ""
 #: assets/build/classic.js:3
 #: assets/build/dashboard.js:157
 #: assets/build/dashboard.js:160
-#: assets/build/dashboard.js:186
+#: assets/build/dashboard.js:188
 #: assets/build/sidebar.js:3
 #: src/dashboard/bulk/AssignReviewerModal.jsx:85
-#: src/dashboard/fields.js:278
+#: src/dashboard/fields.js:284
 #: src/dashboard/modals/ReviewerModal.jsx:83
 #: src/sidebar/components/ReviewerControl.jsx:110
 msgid "Reviewer"
 msgstr ""
 
 #: assets/build/classic.js:3
-#: assets/build/dashboard.js:186
+#: assets/build/dashboard.js:188
 #: assets/build/sidebar.js:3
-#: src/dashboard/fields.js:263
-#: src/sidebar/components/StatusControl.jsx:56
+#: src/dashboard/fields.js:260
+#: src/sidebar/components/StatusControl.jsx:32
 msgid "Status"
 msgstr ""
 
@@ -681,7 +1409,7 @@ msgstr ""
 #: assets/build/sidebar.js:4
 #: assets/build/sidebar.js:6
 #: assets/build/sidebar.js:8
-#: src/sidebar/components/TransitionActions.jsx:35
+#: src/sidebar/components/TransitionActions.jsx:37
 #: src/utils/confirmations.js:65
 #: src/utils/confirmations.js:105
 msgid "Move to %s"
@@ -689,7 +1417,7 @@ msgstr ""
 
 #: assets/build/classic.js:4
 #: assets/build/sidebar.js:4
-#: src/sidebar/components/TransitionActions.jsx:141
+#: src/sidebar/components/TransitionActions.jsx:172
 msgid "No workflow actions are available to you right now. The actions offered depend on the current status and your role."
 msgstr ""
 
@@ -714,7 +1442,7 @@ msgstr ""
 
 #: assets/build/classic.js:6
 #: assets/build/dashboard.js:178
-#: assets/build/dashboard.js:186
+#: assets/build/dashboard.js:188
 #: assets/build/sidebar.js:6
 #: src/dashboard/actions.jsx:74
 #: src/utils/confirmations.js:74
@@ -730,7 +1458,7 @@ msgstr ""
 
 #: assets/build/classic.js:6
 #: assets/build/dashboard.js:178
-#: assets/build/dashboard.js:186
+#: assets/build/dashboard.js:188
 #: assets/build/sidebar.js:6
 #: src/dashboard/actions.jsx:40
 #: src/dashboard/actions.jsx:73
@@ -760,284 +1488,356 @@ msgid "Publish"
 msgstr ""
 
 #: assets/build/classic.js:8
-#: assets/build/classic.js:22
+#: assets/build/classic.js:31
 #: assets/build/sidebar.js:8
-#: assets/build/sidebar.js:22
-#: src/components/WorkflowPanel.jsx:261
-#: src/sidebar/components/TransitionActions.jsx:183
+#: assets/build/sidebar.js:31
+#: src/components/WorkflowPanel.jsx:294
+#: src/sidebar/components/TransitionActions.jsx:199
 msgid "Workflow actions"
-msgstr ""
-
-#: assets/build/classic.js:8
-#: assets/build/sidebar.js:8
-#: src/sidebar/components/TransitionActions.jsx:189
-msgid "Send back"
 msgstr ""
 
 #: assets/build/classic.js:8
 #: assets/build/dashboard.js:167
 #: assets/build/sidebar.js:8
-#: src/api/client.js:294
+#: src/api/client.js:295
 msgid "The response is not a valid JSON response."
-msgstr ""
-
-#: assets/build/classic.js:8
-#: assets/build/sidebar.js:8
-#: src/components/ActivityItem.jsx:85
-msgid "Someone"
-msgstr ""
-
-#: assets/build/classic.js:8
-#: assets/build/sidebar.js:8
-#: src/components/ActivityItem.jsx:82
-msgid "System"
 msgstr ""
 
 #. translators: 1: user name, 2: previous status, 3: new status
 #: assets/build/classic.js:9
 #: assets/build/sidebar.js:9
-#: src/components/ActivityItem.jsx:108
+#: src/components/ActivityItem.jsx:122
 msgid "%1$s changed status from %2$s to %3$s"
 msgstr ""
 
 #. translators: 1: user name, 2: new status
 #: assets/build/classic.js:10
 #: assets/build/sidebar.js:10
-#: src/components/ActivityItem.jsx:120
+#: src/components/ActivityItem.jsx:134
 msgid "%1$s set the status to %2$s"
 msgstr ""
 
 #. translators: 1: user name, 2: reviewer name
 #: assets/build/classic.js:11
 #: assets/build/sidebar.js:11
-#: src/components/ActivityItem.jsx:131
+#: src/components/ActivityItem.jsx:145
 msgid "%1$s assigned %2$s as reviewer"
 msgstr ""
 
 #. translators: 1: user name, 2: reviewer name
 #: assets/build/classic.js:12
 #: assets/build/sidebar.js:12
-#: src/components/ActivityItem.jsx:143
+#: src/components/ActivityItem.jsx:157
 msgid "%1$s removed %2$s as reviewer"
 msgstr ""
 
 #. translators: %s: user name
 #: assets/build/classic.js:13
 #: assets/build/sidebar.js:13
-#: src/components/ActivityItem.jsx:154
+#: src/components/ActivityItem.jsx:168
 msgid "%s removed the reviewer"
 msgstr ""
 
-#. translators: 1: user name, 2: due date
+#. translators: %s: declared AI use, e.g. "Human-written"
 #: assets/build/classic.js:14
 #: assets/build/sidebar.js:14
-#: src/components/ActivityItem.jsx:164
+#: src/components/ActivityItem.jsx:188
+msgid "AI use set to %s by the default for this content type"
+msgstr ""
+
+#. translators: 1: user name, 2: declared AI use, e.g. "AI-generated"
+#: assets/build/classic.js:15
+#: assets/build/sidebar.js:15
+#: src/components/ActivityItem.jsx:198
+msgid "%1$s: AI use declared as %2$s"
+msgstr ""
+
+#. translators: 1: user name, 2: due date
+#: assets/build/classic.js:16
+#: assets/build/sidebar.js:16
+#: src/components/ActivityItem.jsx:209
 msgid "%1$s set the due date to %2$s"
 msgstr ""
 
 #. translators: %s: user name
-#: assets/build/classic.js:15
-#: assets/build/sidebar.js:15
-#: src/components/ActivityItem.jsx:175
+#: assets/build/classic.js:17
+#: assets/build/sidebar.js:17
+#: src/components/ActivityItem.jsx:220
 msgid "%s removed the due date"
 msgstr ""
 
 #. translators: %s: user name
-#: assets/build/classic.js:16
-#: assets/build/sidebar.js:16
-#: src/components/ActivityItem.jsx:185
+#: assets/build/classic.js:18
+#: assets/build/sidebar.js:18
+#: src/components/ActivityItem.jsx:230
 msgid "%s commented"
 msgstr ""
 
+#. translators: 1: user name, usually "System", 2: workflow status, e.g. "Approved"
+#: assets/build/classic.js:19
+#: assets/build/sidebar.js:19
+#: src/components/ActivityItem.jsx:242
+msgid "%1$s published this on schedule while it was at %2$s"
+msgstr ""
+
+#. translators: 1: user name, 2: workflow status, e.g. "Review"
+#: assets/build/classic.js:20
+#: assets/build/sidebar.js:20
+#: src/components/ActivityItem.jsx:253
+msgid "%1$s published this while it was at %2$s"
+msgstr ""
+
+#. translators: 1: user name, 2: new post status, e.g. "Draft"
+#: assets/build/classic.js:21
+#: assets/build/sidebar.js:21
+#: src/components/ActivityItem.jsx:268
+msgid "%1$s unpublished this (now %2$s)"
+msgstr ""
+
+#. translators: 1: user name, 2: workflow status, e.g. "Writing"
+#: assets/build/classic.js:22
+#: assets/build/sidebar.js:22
+#: src/components/ActivityItem.jsx:283
+msgid "Publishing by %1$s was blocked: it was at %2$s, not approved"
+msgstr ""
+
+#. translators: %s: user name
+#: assets/build/classic.js:23
+#: assets/build/sidebar.js:23
+#: src/components/ActivityItem.jsx:295
+msgid "%s published this without the approval check (internal error)"
+msgstr ""
+
+#. translators: 1: user name, 2: workflow status, e.g. "Draft"
+#: assets/build/classic.js:24
+#: assets/build/sidebar.js:24
+#: src/components/ActivityItem.jsx:309
+msgid "%1$s published this without approval (it was at %2$s)"
+msgstr ""
+
 #. translators: 1: user name, 2: activity label, e.g. "Status changed"
-#: assets/build/classic.js:17
-#: assets/build/sidebar.js:17
-#: src/components/ActivityItem.jsx:192
+#: assets/build/classic.js:25
+#: assets/build/sidebar.js:25
+#: src/components/ActivityItem.jsx:320
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: assets/build/classic.js:17
-#: assets/build/sidebar.js:17
+#: assets/build/classic.js:25
+#: assets/build/sidebar.js:25
+#: src/components/ActivityItem.jsx:400
+msgid "Review confirmed"
+msgstr ""
+
+#: assets/build/classic.js:25
+#: assets/build/sidebar.js:25
 #: src/components/ActivityTimeline.jsx:43
 msgid "Loading activity…"
 msgstr ""
 
-#: assets/build/classic.js:17
-#: assets/build/sidebar.js:17
+#: assets/build/classic.js:25
+#: assets/build/sidebar.js:25
 #: src/utils/groupByDay.js:80
 msgid "Unknown date"
 msgstr ""
 
-#: assets/build/classic.js:17
-#: assets/build/sidebar.js:17
+#: assets/build/classic.js:25
+#: assets/build/sidebar.js:25
 #: src/utils/groupByDay.js:82
 msgid "Today"
 msgstr ""
 
-#: assets/build/classic.js:17
-#: assets/build/sidebar.js:17
+#: assets/build/classic.js:25
+#: assets/build/sidebar.js:25
 #: src/utils/groupByDay.js:84
 msgid "Yesterday"
 msgstr ""
 
 #. translators: %d: Number of new activity entries.
-#: assets/build/classic.js:18
-#: assets/build/sidebar.js:18
+#: assets/build/classic.js:26
+#: assets/build/sidebar.js:26
 #: src/components/ActivityTimeline.jsx:93
 msgid "%d new activity entry."
 msgid_plural "%d new activity entries."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/build/classic.js:18
-#: assets/build/classic.js:21
-#: assets/build/dashboard.js:186
-#: assets/build/sidebar.js:18
-#: assets/build/sidebar.js:21
+#: assets/build/classic.js:26
+#: assets/build/classic.js:30
+#: assets/build/dashboard.js:188
+#: assets/build/report.js:4
+#: assets/build/sidebar.js:26
+#: assets/build/sidebar.js:30
 #: src/components/ActivityTimeline.jsx:145
-#: src/components/WorkflowPanel.jsx:78
-#: src/components/WorkflowPanel.jsx:181
-#: src/dashboard/WorkflowDataViews.jsx:290
+#: src/components/WorkflowPanel.jsx:81
+#: src/components/WorkflowPanel.jsx:203
+#: src/dashboard/WorkflowDataViews.jsx:293
+#: src/report/App.jsx:193
 msgid "Retry"
 msgstr ""
 
-#: assets/build/classic.js:18
-#: assets/build/sidebar.js:18
+#: assets/build/classic.js:26
+#: assets/build/sidebar.js:26
 #: src/components/ActivityTimeline.jsx:154
 msgid "No activity yet."
 msgstr ""
 
-#: assets/build/classic.js:18
-#: assets/build/sidebar.js:18
+#: assets/build/classic.js:26
+#: assets/build/sidebar.js:26
 #: src/components/ActivityTimeline.jsx:156
 msgid "Status changes, reviewer assignments, due dates and comments will appear here."
 msgstr ""
 
-#: assets/build/classic.js:18
-#: assets/build/sidebar.js:18
+#: assets/build/classic.js:26
+#: assets/build/sidebar.js:26
 #: src/components/ActivityTimeline.jsx:167
 msgid "Updating…"
 msgstr ""
 
-#: assets/build/classic.js:18
-#: assets/build/sidebar.js:18
+#: assets/build/classic.js:26
+#: assets/build/sidebar.js:26
 #: src/components/ActivityTimeline.jsx:193
 msgid "Load more"
 msgstr ""
 
-#: assets/build/classic.js:18
-#: assets/build/sidebar.js:18
-#: src/components/WorkflowPanel.jsx:40
+#: assets/build/classic.js:26
+#: assets/build/sidebar.js:26
+#: src/components/PublishGateNotice.jsx:31
+msgid "Publishing is locked until this content is approved."
+msgstr ""
+
+#: assets/build/classic.js:26
+#: assets/build/sidebar.js:26
+#: src/components/PublishGateNotice.jsx:41
+msgid "This content is not approved yet. Publishing it now will be recorded as a bypass of the review."
+msgstr ""
+
+#: assets/build/classic.js:26
+#: assets/build/sidebar.js:26
+#: src/components/PublishGateNotice.jsx:51
+msgid "This content is not approved yet. You can still publish it, and that will be recorded as a bypass of the review."
+msgstr ""
+
+#: assets/build/classic.js:26
+#: assets/build/sidebar.js:26
+#: src/components/WorkflowPanel.jsx:43
 msgid "Workflow is not available for this post type. An administrator can enable it in the Editorial Workflow settings."
 msgstr ""
 
-#: assets/build/classic.js:18
-#: assets/build/sidebar.js:18
-#: src/components/WorkflowPanel.jsx:62
+#: assets/build/classic.js:26
+#: assets/build/sidebar.js:26
+#: src/components/WorkflowPanel.jsx:65
 msgid "You don’t have permission to view the workflow of this content."
 msgstr ""
 
 #. translators: %d: Number of fields that need attention
-#: assets/build/classic.js:18
+#: assets/build/classic.js:26
 #: assets/build/dashboard.js:157
-#: assets/build/sidebar.js:18
+#: assets/build/sidebar.js:26
 #: src/dashboard/modals/useRowMutation.js:68
-#: src/hooks/useWorkflow.js:198
+#: src/hooks/useWorkflow.js:202
 msgid "This post changed elsewhere — refreshed."
 msgstr ""
 
 #. translators: %s: Workflow status label.
-#: assets/build/classic.js:19
-#: assets/build/sidebar.js:19
-#: src/hooks/useWorkflow.js:262
+#: assets/build/classic.js:27
+#: assets/build/sidebar.js:27
+#: src/hooks/useWorkflow.js:276
 msgid "Workflow status changed to %s."
 msgstr ""
 
 #. translators: %s: Reviewer display name.
-#: assets/build/classic.js:20
-#: assets/build/sidebar.js:20
-#: src/hooks/useWorkflow.js:288
+#: assets/build/classic.js:28
+#: assets/build/sidebar.js:28
+#: src/hooks/useWorkflow.js:302
 msgid "Reviewer set to %s."
 msgstr ""
 
-#: assets/build/classic.js:20
-#: assets/build/sidebar.js:20
-#: src/hooks/useWorkflow.js:294
+#: assets/build/classic.js:28
+#: assets/build/sidebar.js:28
+#: src/hooks/useWorkflow.js:308
 msgid "Reviewer removed."
 msgstr ""
 
 #. translators: %s: Due date.
-#: assets/build/classic.js:21
-#: assets/build/sidebar.js:21
-#: src/hooks/useWorkflow.js:317
+#: assets/build/classic.js:29
+#: assets/build/sidebar.js:29
+#: src/hooks/useWorkflow.js:331
 msgid "Due date set to %s."
 msgstr ""
 
-#: assets/build/classic.js:21
-#: assets/build/sidebar.js:21
-#: src/hooks/useWorkflow.js:323
+#: assets/build/classic.js:29
+#: assets/build/sidebar.js:29
+#: src/hooks/useWorkflow.js:337
 msgid "Due date removed."
 msgstr ""
 
-#: assets/build/classic.js:21
-#: assets/build/sidebar.js:21
-#: src/hooks/useWorkflow.js:344
+#. translators: %s: Declared AI use, e.g. "AI-assisted".
+#: assets/build/classic.js:30
+#: assets/build/sidebar.js:30
+#: src/hooks/useWorkflow.js:357
+msgid "AI use declared as %s."
+msgstr ""
+
+#: assets/build/classic.js:30
+#: assets/build/sidebar.js:30
+#: src/hooks/useWorkflow.js:382
 msgid "Comment added."
 msgstr ""
 
-#: assets/build/classic.js:21
-#: assets/build/sidebar.js:21
-#: src/components/WorkflowPanel.jsx:125
+#: assets/build/classic.js:30
+#: assets/build/sidebar.js:30
+#: src/components/WorkflowPanel.jsx:147
 msgid "Loading workflow…"
 msgstr ""
 
-#: assets/build/classic.js:21
-#: assets/build/sidebar.js:21
-#: src/components/WorkflowPanel.jsx:164
+#: assets/build/classic.js:30
+#: assets/build/sidebar.js:30
+#: src/components/WorkflowPanel.jsx:186
 msgid "This content was deleted or is no longer part of the workflow. Workflow controls are disabled."
 msgstr ""
 
 #. translators: %s: Default workflow status label, e.g. "Draft".
-#: assets/build/classic.js:22
-#: assets/build/sidebar.js:22
-#: src/components/WorkflowPanel.jsx:204
+#: assets/build/classic.js:31
+#: assets/build/sidebar.js:31
+#: src/components/WorkflowPanel.jsx:226
 msgid "This content had a workflow status that is no longer available, so it is treated as %s. Use the workflow actions below to continue."
 msgstr ""
 
-#: assets/build/classic.js:22
-#: assets/build/sidebar.js:22
-#: src/components/WorkflowPanel.jsx:219
+#: assets/build/classic.js:31
+#: assets/build/sidebar.js:31
+#: src/components/WorkflowPanel.jsx:241
 msgid "You can follow this workflow, but your role doesn’t allow you to change it."
 msgstr ""
 
-#: assets/build/classic.js:22
-#: assets/build/dashboard.js:186
-#: assets/build/sidebar.js:22
-#: src/components/WorkflowPanel.jsx:229
-#: src/dashboard/WorkflowDataViews.jsx:300
+#: assets/build/classic.js:31
+#: assets/build/dashboard.js:188
+#: assets/build/sidebar.js:31
+#: src/components/WorkflowPanel.jsx:251
+#: src/dashboard/WorkflowDataViews.jsx:303
 msgid "Refreshing…"
 msgstr ""
 
-#: assets/build/classic.js:22
-#: assets/build/sidebar.js:22
-#: src/components/WorkflowPanel.jsx:271
+#: assets/build/classic.js:31
+#: assets/build/sidebar.js:31
+#: src/components/WorkflowPanel.jsx:307
+msgid "You can't approve your own content. Another reviewer has to approve it."
+msgstr ""
+
+#: assets/build/classic.js:31
+#: assets/build/sidebar.js:31
+#: src/components/WorkflowPanel.jsx:316
 msgid "Comment"
 msgstr ""
 
-#: assets/build/classic.js:22
-#: assets/build/sidebar.js:22
-#: src/components/WorkflowPanel.jsx:282
+#: assets/build/classic.js:31
+#: assets/build/sidebar.js:31
+#: src/components/WorkflowPanel.jsx:327
 msgid "Activity"
 msgstr ""
 
-#: assets/build/classic.js:22
+#: assets/build/classic.js:31
 #: src/classic/ClassicPanel.jsx:54
 msgid "Workflow changes are saved immediately. You don’t need to click Update."
-msgstr ""
-
-#: assets/build/dashboard.js:157
-#: src/utils/format.js:87
-msgid "(no title)"
 msgstr ""
 
 #. translators: %s: Post title.
@@ -1093,7 +1893,7 @@ msgstr ""
 #: assets/build/dashboard.js:167
 #: assets/build/dashboard.js:174
 #: src/dashboard/bulk/AssignReviewerModal.jsx:139
-#: src/dashboard/bulk/ChangeStatusModal.jsx:152
+#: src/dashboard/bulk/ChangeStatusModal.jsx:179
 #: src/dashboard/bulk/SetDueDateModal.jsx:167
 msgid "Yes, update %d item"
 msgid_plural "Yes, update %d items"
@@ -1104,39 +1904,39 @@ msgstr[1] ""
 #: assets/build/dashboard.js:167
 #: assets/build/dashboard.js:174
 #: src/dashboard/bulk/AssignReviewerModal.jsx:147
-#: src/dashboard/bulk/ChangeStatusModal.jsx:160
+#: src/dashboard/bulk/ChangeStatusModal.jsx:187
 #: src/dashboard/bulk/SetDueDateModal.jsx:177
 msgid "Apply"
 msgstr ""
 
 #: assets/build/dashboard.js:163
-#: src/dashboard/bulk/ChangeStatusModal.jsx:43
+#: src/dashboard/bulk/ChangeStatusModal.jsx:50
 msgid "None of the selected content can change status right now."
 msgstr ""
 
 #: assets/build/dashboard.js:163
 #: assets/build/dashboard.js:176
-#: src/dashboard/bulk/ChangeStatusModal.jsx:54
-#: src/dashboard/modals/TransitionModal.jsx:89
+#: src/dashboard/bulk/ChangeStatusModal.jsx:61
+#: src/dashboard/modals/TransitionModal.jsx:95
 msgid "Close"
 msgstr ""
 
 #. translators: %d: Number of selected items.
 #: assets/build/dashboard.js:164
-#: src/dashboard/bulk/ChangeStatusModal.jsx:88
+#: src/dashboard/bulk/ChangeStatusModal.jsx:102
 msgid "Change the workflow status of %d selected item."
 msgid_plural "Change the workflow status of %d selected items."
 msgstr[0] ""
 msgstr[1] ""
 
 #: assets/build/dashboard.js:164
-#: src/dashboard/bulk/ChangeStatusModal.jsx:101
+#: src/dashboard/bulk/ChangeStatusModal.jsx:115
 msgid "New status"
 msgstr ""
 
 #. translators: 1: Number of items, 2: Workflow status label.
 #: assets/build/dashboard.js:165
-#: src/dashboard/bulk/ChangeStatusModal.jsx:118
+#: src/dashboard/bulk/ChangeStatusModal.jsx:145
 msgid "%1$d item cannot move to %2$s right now and will be reported as not updated."
 msgid_plural "%1$d items cannot move to %2$s right now and will be reported as not updated."
 msgstr[0] ""
@@ -1144,7 +1944,7 @@ msgstr[1] ""
 
 #. translators: 1: Number of items, 2: Workflow status label.
 #: assets/build/dashboard.js:166
-#: src/dashboard/bulk/ChangeStatusModal.jsx:134
+#: src/dashboard/bulk/ChangeStatusModal.jsx:161
 msgid "Move %1$d item to %2$s?"
 msgid_plural "Move %1$d items to %2$s?"
 msgstr[0] ""
@@ -1250,182 +2050,379 @@ msgid "Item #%d"
 msgstr ""
 
 #: assets/build/dashboard.js:176
-#: src/dashboard/modals/TransitionModal.jsx:31
+#: src/dashboard/modals/TransitionModal.jsx:33
 msgid "Comment (optional)"
 msgstr ""
 
 #: assets/build/dashboard.js:176
-#: src/dashboard/modals/TransitionModal.jsx:32
+#: src/dashboard/modals/TransitionModal.jsx:34
 msgid "Added to the activity history."
 msgstr ""
 
 #: assets/build/dashboard.js:176
-#: src/dashboard/modals/TransitionModal.jsx:78
+#: src/dashboard/modals/TransitionModal.jsx:84
 msgid "This action is no longer available for this content."
 msgstr ""
 
 #. translators: 1: Post title, 2: Workflow status label.
 #: assets/build/dashboard.js:181
-#: src/dashboard/modals/TransitionModal.jsx:112
+#: src/dashboard/modals/TransitionModal.jsx:125
 msgid "“%1$s” moved to %2$s."
 msgstr ""
 
 #. translators: 1: Workflow status label, 2: Error message.
 #: assets/build/dashboard.js:182
-#: src/dashboard/modals/TransitionModal.jsx:127
+#: src/dashboard/modals/TransitionModal.jsx:140
 msgid "Moved to %1$s, but the comment could not be saved: %2$s"
 msgstr ""
 
 #. translators: 1: Post title, 2: Current workflow status label, 3: Target workflow status label.
 #: assets/build/dashboard.js:183
-#: src/dashboard/modals/TransitionModal.jsx:146
+#: src/dashboard/modals/TransitionModal.jsx:159
 msgid "Move “%1$s” from %2$s to %3$s?"
 msgstr ""
 
 #: assets/build/dashboard.js:183
+#: src/dashboard/EmptyState.jsx:55
+msgid "New to Editorial Workflow?"
+msgstr ""
+
+#: assets/build/dashboard.js:183
+#: src/dashboard/EmptyState.jsx:61
+msgid "Getting Started has the setup steps and the documentation."
+msgstr ""
+
+#: assets/build/dashboard.js:183
+#: src/dashboard/EmptyState.jsx:71
+msgid "Open Getting Started"
+msgstr ""
+
+#: assets/build/dashboard.js:183
+#: src/dashboard/EmptyState.jsx:79
+msgid "No content is in the workflow yet."
+msgstr ""
+
+#: assets/build/dashboard.js:183
+#: src/dashboard/EmptyState.jsx:85
+msgid "Content of the workflow-enabled post types appears here as soon as it is created."
+msgstr ""
+
+#. translators: %s: Singular post type label, e.g. "Post".
+#: assets/build/dashboard.js:184
+#: src/dashboard/EmptyState.jsx:95
+msgid "Add new %s"
+msgstr ""
+
+#: assets/build/dashboard.js:184
+#: src/dashboard/SummaryTiles.jsx:43
+msgid "In review"
+msgstr ""
+
+#. translators: %s: number of items in Review assigned to the current user.
+#: assets/build/dashboard.js:185
+#: src/dashboard/SummaryTiles.jsx:47
+msgid "%s assigned to you"
+msgid_plural "%s assigned to you"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/dashboard.js:185
+#: src/dashboard/SummaryTiles.jsx:60
+msgid "Needs changes"
+msgstr ""
+
+#: assets/build/dashboard.js:185
+#: src/dashboard/SummaryTiles.jsx:62
+msgid "Waiting on the author"
+msgstr ""
+
+#: assets/build/dashboard.js:185
+#: assets/build/dashboard.js:186
+#: assets/build/dashboard.js:188
+#: src/dashboard/fields.js:224
+#: src/dashboard/fields.js:345
+#: src/dashboard/SummaryTiles.jsx:68
+msgid "Overdue"
+msgstr ""
+
+#: assets/build/dashboard.js:185
+#: src/dashboard/SummaryTiles.jsx:70
+msgid "Past their due date"
+msgstr ""
+
+#: assets/build/dashboard.js:185
+#: src/dashboard/SummaryTiles.jsx:76
+msgid "Approved, not published"
+msgstr ""
+
+#: assets/build/dashboard.js:185
+#: src/dashboard/SummaryTiles.jsx:81
+msgid "Ready to go live"
+msgstr ""
+
+#: assets/build/dashboard.js:185
+#: src/dashboard/SummaryTiles.jsx:148
+msgid "Workflow summary"
+msgstr ""
+
+#: assets/build/dashboard.js:185
 #: src/dashboard/StatusBadge.jsx:29
 msgid "The previous workflow status is no longer available."
 msgstr ""
 
-#: assets/build/dashboard.js:183
-#: assets/build/dashboard.js:186
-#: src/dashboard/fields.js:119
-#: src/dashboard/fields.js:284
+#: assets/build/dashboard.js:185
+#: assets/build/dashboard.js:188
+#: src/dashboard/fields.js:121
+#: src/dashboard/fields.js:290
 msgid "Unassigned"
 msgstr ""
 
-#: assets/build/dashboard.js:183
-#: src/dashboard/fields.js:163
-msgid "(overdue)"
-msgstr ""
-
-#: assets/build/dashboard.js:183
-#: src/dashboard/fields.js:174
+#: assets/build/dashboard.js:186
+#: src/dashboard/fields.js:175
 msgid "Unknown author"
 msgstr ""
 
-#: assets/build/dashboard.js:183
-#: src/dashboard/fields.js:198
+#: assets/build/dashboard.js:186
+#: src/dashboard/fields.js:195
 msgid "No activity"
 msgstr ""
 
-#: assets/build/dashboard.js:183
 #: assets/build/dashboard.js:186
-#: src/dashboard/fields.js:227
-#: src/dashboard/fields.js:339
-msgid "Overdue"
-msgstr ""
-
-#: assets/build/dashboard.js:183
-#: src/dashboard/fields.js:231
+#: src/dashboard/fields.js:228
 msgid "Not overdue"
 msgstr ""
 
 #. translators: %d: Number of updated posts.
-#: assets/build/dashboard.js:184
+#: assets/build/dashboard.js:187
 #: src/hooks/useBulkAction.js:134
 msgid "%d post updated."
 msgid_plural "%d posts updated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/build/dashboard.js:184
+#: assets/build/dashboard.js:187
 #: src/hooks/useBulkAction.js:142
 msgid "No posts were updated."
 msgstr ""
 
 #. translators: %d: Number of posts that could not be updated.
-#: assets/build/dashboard.js:185
+#: assets/build/dashboard.js:188
 #: src/hooks/useBulkAction.js:149
 msgid "%d could not be updated."
 msgid_plural "%d could not be updated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/build/dashboard.js:185
-#: src/dashboard/WorkflowDataViews.jsx:138
-msgid "No content is in the workflow yet."
-msgstr ""
-
-#: assets/build/dashboard.js:185
-#: src/dashboard/WorkflowDataViews.jsx:140
-msgid "Content of the workflow-enabled post types appears here as soon as it is created."
-msgstr ""
-
-#. translators: %s: Singular post type label, e.g. "Post".
-#: assets/build/dashboard.js:186
-#: src/dashboard/WorkflowDataViews.jsx:149
-msgid "Add new %s"
-msgstr ""
-
-#: assets/build/dashboard.js:186
-#: src/dashboard/WorkflowDataViews.jsx:169
+#: assets/build/dashboard.js:188
+#: src/dashboard/WorkflowDataViews.jsx:139
 msgid "No content matches the current search and filters."
 msgstr ""
 
-#: assets/build/dashboard.js:186
-#: src/dashboard/WorkflowDataViews.jsx:175
-#: src/dashboard/WorkflowDataViews.jsx:336
+#: assets/build/dashboard.js:188
+#: src/dashboard/WorkflowDataViews.jsx:145
+#: src/dashboard/WorkflowDataViews.jsx:339
 msgid "Clear all filters"
 msgstr ""
 
-#: assets/build/dashboard.js:186
-#: src/dashboard/WorkflowDataViews.jsx:190
+#: assets/build/dashboard.js:188
+#: src/dashboard/WorkflowDataViews.jsx:160
 msgid "Content could not be loaded."
 msgstr ""
 
-#: assets/build/dashboard.js:186
+#: assets/build/dashboard.js:188
 #: src/hooks/useBulkAction.js:105
 msgid "The server did not report a result for this item."
 msgstr ""
 
-#: assets/build/dashboard.js:186
-#: src/dashboard/fields.js:252
+#: assets/build/dashboard.js:188
+#: src/dashboard/fields.js:249
 msgid "Title"
 msgstr ""
 
-#: assets/build/dashboard.js:186
-#: src/dashboard/fields.js:294
+#: assets/build/dashboard.js:188
+#: src/dashboard/fields.js:300
 msgid "Due"
 msgstr ""
 
-#: assets/build/dashboard.js:186
-#: src/dashboard/fields.js:303
+#: assets/build/dashboard.js:188
+#: src/dashboard/fields.js:309
 msgid "Author"
 msgstr ""
 
-#: assets/build/dashboard.js:186
-#: src/dashboard/fields.js:316
+#: assets/build/dashboard.js:188
+#: src/dashboard/fields.js:322
 msgid "Type"
 msgstr ""
 
-#: assets/build/dashboard.js:186
-#: src/dashboard/fields.js:330
+#: assets/build/dashboard.js:188
+#: src/dashboard/fields.js:336
 msgid "Last activity"
 msgstr ""
 
-#: assets/build/dashboard.js:186
-#: src/dashboard/fields.js:345
+#: assets/build/dashboard.js:188
+#: src/dashboard/fields.js:351
 msgid "Overdue only"
 msgstr ""
 
-#: assets/build/dashboard.js:186
+#: assets/build/dashboard.js:188
 #: src/dashboard/actions.jsx:61
 msgid "Edit"
 msgstr ""
 
-#: assets/build/dashboard.js:186
+#: assets/build/dashboard.js:188
 #: src/dashboard/actions.jsx:51
 #: src/dashboard/actions.jsx:80
 msgid "Request changes"
 msgstr ""
 
-#: assets/build/dashboard.js:186
+#: assets/build/dashboard.js:188
 #: src/dashboard/actions.jsx:81
 msgid "Request changes?"
 msgstr ""
 
-#: assets/build/dashboard.js:186
-#: src/dashboard/WorkflowDataViews.jsx:327
+#: assets/build/dashboard.js:188
+#: src/dashboard/WorkflowDataViews.jsx:284
+msgid "Workflow content"
+msgstr ""
+
+#: assets/build/dashboard.js:188
+#: src/dashboard/WorkflowDataViews.jsx:330
 msgid "Search content"
+msgstr ""
+
+#: assets/build/report.js:1
+#: src/report/Breakdown.jsx:38
+msgid "Not recorded"
+msgstr ""
+
+#: assets/build/report.js:1
+#: src/report/Breakdown.jsx:141
+msgid "Count"
+msgstr ""
+
+#. translators: 1: publications made after approval, 2: all publications in the period.
+#: assets/build/report.js:2
+#: src/report/HeadlineTile.jsx:61
+msgid "%1$s of %2$s publications were approved first"
+msgstr ""
+
+#. translators: %s: publications made after approval.
+#: assets/build/report.js:3
+#: src/report/HeadlineTile.jsx:81
+msgid "Approved first · %s"
+msgstr ""
+
+#. translators: %s: publications made without approval.
+#: assets/build/report.js:4
+#: src/report/HeadlineTile.jsx:91
+msgid "Without approval · %s"
+msgstr ""
+
+#: assets/build/report.js:4
+#: src/report/App.jsx:172
+msgid "Period"
+msgstr ""
+
+#: assets/build/report.js:4
+#: src/report/App.jsx:106
+msgid "Last 30 days"
+msgstr ""
+
+#: assets/build/report.js:4
+#: src/report/App.jsx:110
+msgid "Last 90 days"
+msgstr ""
+
+#: assets/build/report.js:4
+#: src/report/App.jsx:114
+msgid "Last 12 months"
+msgstr ""
+
+#. translators: 1: publications made after approval, 2: all publications in the period.
+#: assets/build/report.js:5
+#: src/report/App.jsx:238
+msgid "%1$s of %2$s publication"
+msgid_plural "%1$s of %2$s publications"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/report.js:5
+#: src/report/App.jsx:253
+msgid "Published after approval"
+msgstr ""
+
+#: assets/build/report.js:5
+#: src/report/App.jsx:281
+msgid "Published while the gate was off or logging only"
+msgstr ""
+
+#: assets/build/report.js:5
+#: src/report/App.jsx:297
+msgid "Overdue reviews"
+msgstr ""
+
+#: assets/build/report.js:5
+#: src/report/App.jsx:309
+msgid "AI use: all workflow content"
+msgstr ""
+
+#. translators: %s: number of workflow items.
+#: assets/build/report.js:6
+#: src/report/App.jsx:317
+msgid "%s item"
+msgid_plural "%s items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/report.js:6
+#: src/report/App.jsx:333
+msgid "AI use: published in this period"
+msgstr ""
+
+#. translators: %s: number of publications.
+#: assets/build/report.js:7
+#: src/report/App.jsx:341
+msgid "%s publication"
+msgid_plural "%s publications"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/report.js:7
+#: src/report/App.jsx:354
+msgid "Nothing was published in this period."
+msgstr ""
+
+#: assets/build/report.js:7
+#: src/report/App.jsx:362
+msgid "“Not recorded” counts publications logged before version 1.2, which did not record AI use."
+msgstr ""
+
+#: assets/build/review-disclosure.js:1
+#: src/blocks/review-disclosure/edit.jsx:41
+msgid "Show reviewer and date"
+msgstr ""
+
+#: assets/build/review-disclosure.js:1
+#: src/blocks/review-disclosure/edit.jsx:52
+msgid "Show AI use"
+msgstr ""
+
+#: assets/build/review-disclosure.js:1
+#: src/blocks/review-disclosure/edit.jsx:71
+msgid "The review disclosure appears here once this content is approved and published."
+msgstr ""
+
+#: assets/build/review-disclosure.js:1
+#: src/blocks/review-disclosure/edit.jsx:75
+msgid "Review disclosures are turned off in Workflow settings."
+msgstr ""
+
+#: blocks/review-disclosure/block.json
+msgctxt "block title"
+msgid "Review disclosure"
+msgstr ""
+
+#: blocks/review-disclosure/block.json
+msgctxt "block description"
+msgid "Shows who approved this content and its declared AI use."
 msgstr ""

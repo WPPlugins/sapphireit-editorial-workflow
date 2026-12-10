@@ -10,6 +10,8 @@ namespace Sit_Cwm\Workflow;
 
 use Sit_Cwm\Activity\ActivityLogger;
 use Sit_Cwm\Content\PostRepository;
+use Sit_Cwm\Governance\AiOrigin;
+use Sit_Cwm\Governance\Attestation;
 use WP_Error;
 use WP_User;
 
@@ -34,6 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 404, so a 403 never confirms that a hidden post exists.
  *
  * @since 1.0.0
+ * @api
  */
 final class WorkflowManager {
 
@@ -78,28 +81,42 @@ final class WorkflowManager {
 	private $activity;
 
 	/**
+	 * Review attestation; null when not wired.
+	 *
+	 * @since 1.2.0
+	 * @var Attestation|null
+	 */
+	private $attestation;
+
+	/**
 	 * Constructor. Does not touch WordPress.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Added $attestation.
+	 * @internal
 	 *
 	 * @param StatusManager     $statuses    Status registry.
 	 * @param TransitionManager $transitions Transition map.
 	 * @param PermissionManager $permissions Authorization.
 	 * @param PostRepository    $posts       Workflow meta persistence.
 	 * @param ActivityLogger    $activity    Activity history.
+	 * @param Attestation|null  $attestation Review attestation; null never
+	 *                                       requires or records it.
 	 */
 	public function __construct(
 		StatusManager $statuses,
 		TransitionManager $transitions,
 		PermissionManager $permissions,
 		PostRepository $posts,
-		ActivityLogger $activity
+		ActivityLogger $activity,
+		?Attestation $attestation = null
 	) {
 		$this->statuses    = $statuses;
 		$this->transitions = $transitions;
 		$this->permissions = $permissions;
 		$this->posts       = $posts;
 		$this->activity    = $activity;
+		$this->attestation = $attestation;
 	}
 
 	/**
@@ -108,6 +125,7 @@ final class WorkflowManager {
 	 * Performs no authorization; callers exposing it must check access.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int $post_id Post id.
 	 * @return string A registered status slug; the default for unmanaged posts.
@@ -124,6 +142,10 @@ final class WorkflowManager {
 	 * re-checks everything server-side.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Adds `blocked_transitions`.
+	 * @since 1.2.0 Added ai_origin.
+	 * @since 1.2.0 Added attestation.
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param int|null $user_id User the capabilities are computed for; null for
@@ -145,6 +167,7 @@ final class WorkflowManager {
 		}
 
 		$transitions = $this->get_available_transitions( $post_id, $user_id );
+		$ai_origin   = $this->posts->get_ai_origin( $post_id );
 
 		return array(
 			'post_id'               => $state['post_id'],
@@ -153,12 +176,20 @@ final class WorkflowManager {
 			'post_status'           => $state['post_status'],
 			'edit_link'             => (string) get_edit_post_link( $state['post_id'], 'raw' ),
 			'status'                => $state['status'],
-			'status_label'          => $this->statuses->label( $state['status'] ),
+			'status_label'          => $this->statuses->label( $state['status'], $post_id ),
 			'status_is_unknown'     => $this->posts->has_unknown_status( $state['post_id'] ),
 			'reviewer'              => $this->reviewer_summary( $state['reviewer_id'] ),
 			'due_date'              => $state['due_date'],
+			'ai_origin'             => array(
+				'value'       => $ai_origin,
+				'label'       => AiOrigin::label( $ai_origin ),
+				'can_declare' => $this->permissions->can_declare_ai_origin( $post_id, $user_id ),
+			),
 			'available_transitions' => $transitions,
+			'blocked_transitions'   => $this->get_blocked_transitions( $post_id, $user_id ),
 			'capabilities'          => $this->get_capability_hints( $post_id, $transitions, $user_id ),
+			'self_approval_blocked' => $this->self_approval_hint( $post_id, $state['status'], $user_id ),
+			'attestation'           => $this->attestation_hint( $post_id ),
 		);
 	}
 
@@ -169,6 +200,7 @@ final class WorkflowManager {
 	 * same shape. Never trusted: every mutator re-checks server-side.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int      $post_id     Post id.
 	 * @param array    $transitions The user's available transitions for the post.
@@ -191,6 +223,7 @@ final class WorkflowManager {
 	 * Transitions from the post's current status that the user may perform.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param int|null $user_id User id; null for the current user.
@@ -207,9 +240,9 @@ final class WorkflowManager {
 		$from      = $this->posts->get_status( $post_id );
 		$available = array();
 
-		foreach ( $this->transitions->targets_for( $from ) as $to ) {
+		foreach ( $this->transitions->targets_for( $from, $post_id ) as $to ) {
 			if ( $this->permissions->can_change_status( $post_id, $to, $user_id ) ) {
-				$available[ $to ] = $this->transitions->describe( $from, $to );
+				$available[ $to ] = $this->transitions->describe( $from, $to, $post_id );
 			}
 		}
 
@@ -254,20 +287,67 @@ final class WorkflowManager {
 	}
 
 	/**
+	 * Legal next statuses an extension refused the user, with its reason (F3).
+	 *
+	 * Lists only `WP_Error` vetoes from `sit_cwm_can_transition`; targets the
+	 * user simply lacks the capability for are not reported. Display only,
+	 * and never overlapping `get_available_transitions()`.
+	 *
+	 * @since 1.2.0
+	 * @api
+	 *
+	 * @param int      $post_id Post id.
+	 * @param int|null $user_id User id; null for the current user.
+	 * @return array<int, array{slug: string, label: string, code: string, message: string}>
+	 *         In transition-map order; empty when the post is not accessible.
+	 */
+	public function get_blocked_transitions( int $post_id, ?int $user_id = null ): array {
+		$user_id = $this->resolve_user_id( $user_id );
+
+		if ( null !== $this->check_post( $post_id, $user_id ) ) {
+			return array();
+		}
+
+		$from    = $this->posts->get_status( $post_id );
+		$blocked = array();
+
+		foreach ( $this->transitions->targets_for( $from, $post_id ) as $to ) {
+			$check = $this->permissions->check_change_status( $post_id, $to, $user_id );
+
+			if ( ! $check instanceof WP_Error || 'sit_cwm_forbidden' === $check->get_error_code() ) {
+				continue;
+			}
+
+			$blocked[] = array(
+				'slug'    => $to,
+				'label'   => $this->statuses->label( $to, $post_id ),
+				'code'    => (string) $check->get_error_code(),
+				'message' => $check->get_error_message(),
+			);
+		}
+
+		return $blocked;
+	}
+
+	/**
 	 * Whether a user may move a post from `$from` to `$to` right now.
 	 *
 	 * Runs the same checks as `transition()`, without writes or actions.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Added $args.
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param string   $from    Status the caller believes is current.
 	 * @param string   $to      Target status slug.
 	 * @param int|null $user_id User id; null for the current user.
+	 * @param array    $args    Optional. `attested` (bool): the user confirmed they
+	 *                          reviewed the content (F10). Default empty.
 	 * @return bool
 	 */
-	public function can_transition( int $post_id, string $from, string $to, ?int $user_id = null ): bool {
-		return true === $this->check_transition( $post_id, $from, $to, $user_id );
+	public function can_transition( int $post_id, string $from, string $to, ?int $user_id = null, array $args = array() ): bool {
+		return true === $this->check_transition( $post_id, $from, $to, $user_id, $args );
 	}
 
 	/**
@@ -277,15 +357,19 @@ final class WorkflowManager {
 	 * with the same error `transition()` would return. Writes nothing.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Added $args.
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param string   $from    Status the caller believes is current.
 	 * @param string   $to      Target status slug.
 	 * @param int|null $user_id User id; null for the current user.
+	 * @param array    $args    Optional. `attested` (bool): the user confirmed they
+	 *                          reviewed the content (F10). Default empty.
 	 * @return true|WP_Error
 	 */
-	public function check_transition( int $post_id, string $from, string $to, ?int $user_id = null ) {
-		$error = $this->validate_transition( $post_id, $from, $to, $this->resolve_user_id( $user_id ) );
+	public function check_transition( int $post_id, string $from, string $to, ?int $user_id = null, array $args = array() ) {
+		$error = $this->validate_transition( $post_id, $from, $to, $this->resolve_user_id( $user_id ), $args );
 
 		return null === $error ? true : $error;
 	}
@@ -300,17 +384,25 @@ final class WorkflowManager {
 	 * stored now, so two editors acting on the same stale state cannot both
 	 * succeed. The comparison is application-level, not a database lock.
 	 *
+	 * An attested approval (`$args['attested']` is boolean true) records the
+	 * attestation statement with its activity row, whether or not it was
+	 * required.
+	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Added $args.
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param string   $from    Status the caller saw as current.
 	 * @param string   $to      Target status slug.
 	 * @param int|null $user_id Acting user id; null for the current user.
+	 * @param array    $args    Optional. `attested` (bool): the user confirmed they
+	 *                          reviewed the content (F10). Default empty.
 	 * @return true|WP_Error
 	 */
-	public function transition( int $post_id, string $from, string $to, ?int $user_id = null ) {
+	public function transition( int $post_id, string $from, string $to, ?int $user_id = null, array $args = array() ) {
 		$user_id = $this->resolve_user_id( $user_id );
-		$error   = $this->validate_transition( $post_id, $from, $to, $user_id );
+		$error   = $this->validate_transition( $post_id, $from, $to, $user_id, $args );
 
 		if ( null !== $error ) {
 			return $error;
@@ -320,7 +412,21 @@ final class WorkflowManager {
 			return $this->update_failed();
 		}
 
-		$this->activity->log_status_change( $post_id, $from, $to, $user_id );
+		$context = array();
+
+		if ( 'approved' === $to ) {
+			$context = array(
+				'content_hash' => $this->posts->content_fingerprint( $post_id ),
+				'revision_id'  => $this->posts->latest_revision_id( $post_id ),
+			);
+		}
+
+		if ( 'approved' === $to && null !== $this->attestation && true === ( $args['attested'] ?? null ) ) {
+			$context['attested']    = '1';
+			$context['attestation'] = $this->attestation->statement();
+		}
+
+		$this->activity->log_status_change( $post_id, $from, $to, $user_id, $context );
 
 		/**
 		 * Fires after a post's workflow status changed.
@@ -342,10 +448,13 @@ final class WorkflowManager {
 	 *
 	 * Authorization runs before the reviewer id is checked, so users without
 	 * the capability cannot probe which user ids exist. The reviewer must be
-	 * an existing user holding `sit_cwm_review_content`. Assigning the current
+	 * an existing user holding `sit_cwm_review_content`, and not the post's
+	 * author while self-approval is prevented (E16). Assigning the current
 	 * reviewer again is a no-op that logs nothing.
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Refuses the post's author while self-approval is prevented.
+	 * @api
 	 *
 	 * @param int      $post_id     Post id.
 	 * @param int      $reviewer_id Reviewer user id; `0` clears.
@@ -386,6 +495,15 @@ final class WorkflowManager {
 			return true;
 		}
 
+		// After the no-op check, so an existing self-assignment is left alone.
+		if ( 0 !== $reviewer_id && in_array( $reviewer_id, $this->permissions->excluded_reviewers( $post_id ), true ) ) {
+			return new WP_Error(
+				'sit_cwm_invalid_user',
+				__( 'The author can\'t review their own content while self-approval is prevented.', 'sapphireit-editorial-workflow' ),
+				array( 'status' => 400 )
+			);
+		}
+
 		if ( ! $this->posts->set_reviewer_id( $post_id, $reviewer_id ) ) {
 			return $this->update_failed();
 		}
@@ -404,6 +522,7 @@ final class WorkflowManager {
 	 * Setting the current date again is a no-op that logs nothing.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param string   $date    `Y-m-d`; `''` clears.
@@ -463,6 +582,7 @@ final class WorkflowManager {
 	 * Adds a workflow comment to a post's activity history.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param string   $message Comment body; post-safe HTML is kept.
@@ -513,19 +633,97 @@ final class WorkflowManager {
 	}
 
 	/**
+	 * Declares how a post was made (F9). The only writer of the flag for
+	 * people and agents; new posts are stamped by `AiOriginStamper`.
+	 *
+	 * A declaration can be changed but never withdrawn: `$origin` must be a
+	 * value from `AiOrigin::VALUES`, never "Not declared". Declaring the
+	 * current value again is a no-op that logs nothing.
+	 *
+	 * @since 1.2.0
+	 * @api
+	 *
+	 * @param int      $post_id Post id.
+	 * @param string   $origin  A value from `AiOrigin::VALUES`.
+	 * @param int|null $user_id Acting user id; null for the current user.
+	 * @param string   $via     Route the change arrived by, one of
+	 *                          `ActivityLogger::AI_ORIGIN_VIAS`; anything else
+	 *                          is recorded as `workflow`.
+	 * @return true|WP_Error
+	 */
+	public function set_ai_origin( int $post_id, string $origin, ?int $user_id = null, string $via = 'workflow' ) {
+		$user_id = $this->resolve_user_id( $user_id );
+		$error   = $this->check_post( $post_id, $user_id );
+
+		if ( null !== $error ) {
+			return $error;
+		}
+
+		if ( ! in_array( $origin, AiOrigin::VALUES, true ) ) {
+			return new WP_Error(
+				'sit_cwm_invalid_ai_origin',
+				__( 'Choose Human-written, AI-assisted or AI-generated.', 'sapphireit-editorial-workflow' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! $this->permissions->can_declare_ai_origin( $post_id, $user_id ) ) {
+			return $this->forbidden();
+		}
+
+		if ( ! in_array( $via, ActivityLogger::AI_ORIGIN_VIAS, true ) ) {
+			$via = 'workflow';
+		}
+
+		$previous = $this->posts->get_ai_origin( $post_id );
+
+		if ( $previous === $origin ) {
+			return true;
+		}
+
+		if ( ! $this->posts->set_ai_origin( $post_id, $origin ) ) {
+			return $this->update_failed();
+		}
+
+		$this->activity->log_ai_origin_changed( $post_id, $origin, $previous, $via, $user_id );
+
+		/**
+		 * Fires after a post's declared AI origin changed, whether a person or
+		 * agent declared it or a new post was stamped with the site default.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param int    $post_id  Post id.
+		 * @param string $origin   New value, one of `AiOrigin::VALUES`.
+		 * @param string $previous Previous value; `''` when nothing was declared.
+		 * @param int    $user_id  Acting user id; `0` when nobody was logged in.
+		 * @param string $via      `workflow`, `post_api` or `default`.
+		 */
+		do_action( 'sit_cwm_ai_origin_changed', $post_id, $origin, $previous, $user_id, $via );
+
+		return true;
+	}
+
+	/**
 	 * Shared transition checks, in the documented order: post gate (404),
 	 * stale `$from` (409), unknown target (400), illegal edge (400),
-	 * authorization (403).
+	 * authorization (403; `sit_cwm_self_approval` when that rule is the only
+	 * reason, see `self_approval_hint()`; an extension's `WP_Error` veto as is).
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Returns `sit_cwm_self_approval` for a blocked self-approval.
+	 * @since 1.2.0 Returns an extension's `WP_Error` veto verbatim (F3).
+	 * @since 1.2.0 Returns `sit_cwm_attestation_required` for an unattested
+	 *              approval that requires attestation (F10).
 	 *
 	 * @param int    $post_id Post id.
 	 * @param string $from    Status the caller saw as current.
 	 * @param string $to      Target status slug.
 	 * @param int    $user_id Resolved acting user id.
+	 * @param array  $args    Transition args; see `transition()`.
 	 * @return WP_Error|null Null when the transition may proceed.
 	 */
-	private function validate_transition( int $post_id, string $from, string $to, int $user_id ): ?WP_Error {
+	private function validate_transition( int $post_id, string $from, string $to, int $user_id, array $args ): ?WP_Error {
 		$error = $this->check_post( $post_id, $user_id );
 
 		if ( null !== $error ) {
@@ -540,7 +738,7 @@ final class WorkflowManager {
 			);
 		}
 
-		if ( ! $this->statuses->exists( $to ) ) {
+		if ( ! $this->statuses->exists( $to, $post_id ) ) {
 			return new WP_Error(
 				'sit_cwm_invalid_status',
 				__( 'The requested workflow status does not exist.', 'sapphireit-editorial-workflow' ),
@@ -548,7 +746,7 @@ final class WorkflowManager {
 			);
 		}
 
-		if ( ! $this->transitions->is_valid( $from, $to ) ) {
+		if ( ! $this->transitions->is_valid( $from, $to, $post_id ) ) {
 			return new WP_Error(
 				'sit_cwm_invalid_transition',
 				__( 'This workflow transition is not allowed.', 'sapphireit-editorial-workflow' ),
@@ -556,11 +754,77 @@ final class WorkflowManager {
 			);
 		}
 
-		if ( ! $this->permissions->can_change_status( $post_id, $to, $user_id ) ) {
+		$check = $this->permissions->check_change_status( $post_id, $to, $user_id );
+
+		if ( $check instanceof WP_Error && 'sit_cwm_forbidden' !== $check->get_error_code() ) {
+			// An extension's veto with its reason (F3), passed on verbatim.
+			return $check;
+		}
+
+		if ( true !== $check ) {
+			if ( 'approved' === $to && $this->self_approval_hint( $post_id, $from, $user_id ) ) {
+				return new WP_Error(
+					'sit_cwm_self_approval',
+					__( 'You can\'t approve content you wrote. Another reviewer has to approve it.', 'sapphireit-editorial-workflow' ),
+					array( 'status' => 403 )
+				);
+			}
+
 			return $this->forbidden();
 		}
 
+		// After authorization, so a user who may not approve gets 403, not 422.
+		if ( 'approved' === $to && null !== $this->attestation && $this->attestation->is_required( $post_id ) && true !== ( $args['attested'] ?? null ) ) {
+			return new WP_Error(
+				'sit_cwm_attestation_required',
+				__( 'Confirm that you reviewed this content before approving it.', 'sapphireit-editorial-workflow' ),
+				array( 'status' => 422 )
+			);
+		}
+
 		return null;
+	}
+
+	/**
+	 * Whether the self-approval rule is the reason a user is not offered
+	 * Approve on a post (E16): approved is a legal next step, the user holds
+	 * the approve capability, and the rule blocks them.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param int    $post_id Post id.
+	 * @param string $status  Current workflow status.
+	 * @param int    $user_id Resolved acting user id.
+	 * @return bool
+	 */
+	private function self_approval_hint( int $post_id, string $status, int $user_id ): bool {
+		return $user_id > 0
+			&& $this->transitions->is_valid( $status, 'approved', $post_id )
+			&& user_can( $user_id, $this->permissions->capability_for_status( 'approved', $post_id ) )
+			&& $this->permissions->is_self_approval_blocked( $post_id, $user_id );
+	}
+
+	/**
+	 * Attestation hint for the workflow payload (F10). Display only: the
+	 * requirement is enforced by `validate_transition()`.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param int $post_id Post id.
+	 * @return array{required: bool, statement: string}
+	 */
+	private function attestation_hint( int $post_id ): array {
+		if ( null === $this->attestation ) {
+			return array(
+				'required'  => false,
+				'statement' => '',
+			);
+		}
+
+		return array(
+			'required'  => $this->attestation->is_required( $post_id ),
+			'statement' => $this->attestation->statement(),
+		);
 	}
 
 	/**

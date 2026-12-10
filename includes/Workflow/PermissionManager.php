@@ -10,6 +10,7 @@ namespace Sit_Cwm\Workflow;
 
 use Sit_Cwm\Content\PostRepository;
 use Sit_Cwm\Core\Settings;
+use WP_Error;
 use WP_Post;
 use WP_User;
 
@@ -35,6 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * `sit_cwm_can_transition` so extensions can tighten or deliberately widen it.
  *
  * @since 1.0.0
+ * @api
  */
 final class PermissionManager {
 
@@ -58,6 +60,7 @@ final class PermissionManager {
 	 * Constructor.
 	 *
 	 * @since 1.0.0
+	 * @internal
 	 *
 	 * @param PostRepository $posts    Workflow meta persistence.
 	 * @param Settings       $settings Plugin settings.
@@ -71,6 +74,7 @@ final class PermissionManager {
 	 * Whether a user may manage the plugin (settings, bulk actions).
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int|null $user_id User id; null for the current user.
 	 * @return bool
@@ -82,12 +86,50 @@ final class PermissionManager {
 	}
 
 	/**
+	 * Whether a user may audit the whole activity log: export it, and read
+	 * the governance report (F8). Needs both `sit_cwm_view_activity` and
+	 * `sit_cwm_manage_workflows`, so administrators only by default.
+	 *
+	 * @since 1.2.0
+	 * @api
+	 *
+	 * @param int|null $user_id User id; null for the current user.
+	 * @return bool
+	 */
+	public function can_audit( ?int $user_id = null ): bool {
+		$user = $this->resolve_user( $user_id );
+
+		return null !== $user
+			&& user_can( $user, Capabilities::VIEW_ACTIVITY )
+			&& user_can( $user, Capabilities::MANAGE_WORKFLOWS );
+	}
+
+	/**
+	 * Whether a user may publish managed content that is not approved while a
+	 * publish gate is on (E9).
+	 *
+	 * Multisite super admins pass implicitly (core behaviour).
+	 *
+	 * @since 1.1.0
+	 * @api
+	 *
+	 * @param int|null $user_id User id; null for the current user.
+	 * @return bool
+	 */
+	public function can_bypass_publish_gate( ?int $user_id = null ): bool {
+		$user = $this->resolve_user( $user_id );
+
+		return null !== $user && user_can( $user, Capabilities::BYPASS_PUBLISH_GATE );
+	}
+
+	/**
 	 * Whether a user may submit a bulk workflow request at all.
 	 *
 	 * Only the gate to *attempt* a batch: every post in it is authorized again,
 	 * individually, by WorkflowManager.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int|null $user_id User id; null for the current user.
 	 * @return bool
@@ -103,6 +145,7 @@ final class PermissionManager {
 	 * `sit_cwm_review_content`.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int $reviewer_id Candidate reviewer user id.
 	 * @return bool
@@ -120,6 +163,7 @@ final class PermissionManager {
 	 * anything, since every action is re-checked server-side.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int|null $user_id User id; null for the current user.
 	 * @return array<string, bool> Capability name => held. All false for
@@ -143,6 +187,7 @@ final class PermissionManager {
 	 * who manage the plugin or can edit content.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int|null $user_id User id; null for the current user.
 	 * @return bool
@@ -157,6 +202,7 @@ final class PermissionManager {
 	 * Workflow-enabled post types whose content a user may edit.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int|null $user_id User id; null for the current user.
 	 * @return string[] Post type slugs; empty for logged-out users.
@@ -186,6 +232,7 @@ final class PermissionManager {
 	 * they can edit content of at least one workflow-enabled post type.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int|null $user_id User id; null for the current user.
 	 * @return bool
@@ -199,6 +246,7 @@ final class PermissionManager {
 	 * `sit_cwm_view_activity` and can list workflow content.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int|null $user_id User id; null for the current user.
 	 * @return bool
@@ -217,6 +265,7 @@ final class PermissionManager {
 	 * as strictly as its most restricted type.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param string[] $post_types Post type slugs.
 	 * @param int|null $user_id    User id; null for the current user.
@@ -249,6 +298,7 @@ final class PermissionManager {
 	 * enumerate users.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int      $post_id Post id; `0` for no specific post.
 	 * @param int|null $user_id User id; null for the current user.
@@ -273,6 +323,7 @@ final class PermissionManager {
 	 * the list holds only users who can actually open that post.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int $post_id Post id; `0` for no specific post.
 	 * @return string[] Capabilities that must all be held.
@@ -301,6 +352,7 @@ final class PermissionManager {
 	 * Whether a user may read a post's activity history and comments.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param int|null $user_id User id; null for the current user.
@@ -317,6 +369,7 @@ final class PermissionManager {
 	 * so a 403 never confirms that a hidden post exists.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param int|null $user_id User id; null for the current user.
@@ -338,6 +391,7 @@ final class PermissionManager {
 	 * Whether a user may work on a managed post at all (e.g. see the sidebar).
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param int|null $user_id User id; null for the current user.
@@ -351,6 +405,7 @@ final class PermissionManager {
 	 * Whether a user may set or clear a post's reviewer.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param int|null $user_id User id; null for the current user.
@@ -366,6 +421,7 @@ final class PermissionManager {
 	 * Same capability as reviewer assignment (D5).
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param int|null $user_id User id; null for the current user.
@@ -382,6 +438,7 @@ final class PermissionManager {
 	 * able to read that history.
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param int|null $user_id User id; null for the current user.
@@ -392,17 +449,38 @@ final class PermissionManager {
 	}
 
 	/**
+	 * Whether a user may declare a post's AI origin (F9).
+	 *
+	 * Anyone who may work a post through the workflow may say how it was
+	 * made, so an author can declare on their own post but not on others'.
+	 *
+	 * @since 1.2.0
+	 * @api
+	 *
+	 * @param int      $post_id Post id.
+	 * @param int|null $user_id User id; null for the current user.
+	 * @return bool
+	 */
+	public function can_declare_ai_origin( int $post_id, ?int $user_id = null ): bool {
+		return $this->can_on_post( $post_id, $user_id, Capabilities::CHANGE_WORKFLOW );
+	}
+
+	/**
 	 * Whether a user may move a post to a workflow status.
 	 *
 	 * Checks, cheapest first: the user exists; the post exists and its type is
 	 * workflow-enabled; `edit_post` on this post; the capability mapped to the
-	 * target status; and for `published`, `publish_post` on this post. The
-	 * first two gates are final. The capability outcome then passes through
+	 * target status; for `published`, `publish_post` on this post; and for
+	 * `approved`, that self-approval is not blocked (E16). The first two
+	 * gates are final. The outcome of the rest then passes through
 	 * `sit_cwm_can_transition`.
 	 *
 	 * Does not check whether the move is a legal edge from the current status.
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Refuses `approved` to the post's author when self-approval is prevented.
+	 * @since 1.2.0 Delegates to `check_change_status()`.
+	 * @api
 	 *
 	 * @param int      $post_id Post id.
 	 * @param string   $to      Target status slug.
@@ -410,6 +488,95 @@ final class PermissionManager {
 	 * @return bool
 	 */
 	public function can_change_status( int $post_id, string $to, ?int $user_id = null ): bool {
+		return true === $this->check_change_status( $post_id, $to, $user_id );
+	}
+
+	/**
+	 * Whether a user may move a post to a workflow status, with the reason
+	 * when not (F3).
+	 *
+	 * Runs the checks described on `can_change_status()`. A refusal is the
+	 * generic `sit_cwm_forbidden`, except that a `WP_Error` returned by
+	 * `sit_cwm_can_transition` comes back as is (its status forced into
+	 * 400–499) when the capability checks passed.
+	 *
+	 * @since 1.2.0
+	 * @api
+	 *
+	 * @param int      $post_id Post id.
+	 * @param string   $to      Target status slug.
+	 * @param int|null $user_id User id; null for the current user.
+	 * @return true|WP_Error
+	 */
+	public function check_change_status( int $post_id, string $to, ?int $user_id = null ) {
+		$user = $this->resolve_user( $user_id );
+
+		if ( null === $user ) {
+			return $this->forbidden_error();
+		}
+
+		$post = $this->resolve_post( $post_id );
+
+		if ( null === $post ) {
+			return $this->forbidden_error();
+		}
+
+		$allowed = user_can( $user, 'edit_post', $post->ID )
+			&& user_can( $user, $this->capability_for_status( $to, $post->ID ) )
+			&& ( 'published' !== $to || user_can( $user, 'publish_post', $post->ID ) )
+			&& ! ( 'approved' === $to && $this->is_self_approval_blocked( $post->ID, $user->ID ) );
+
+		/**
+		 * Filters whether a user may move a post to a workflow status.
+		 *
+		 * Runs only for an existing user on a managed post, after the
+		 * capability checks. Return false to veto, or a WP_Error to veto with
+		 * a reason the user sees; returning true grants the move even when
+		 * capabilities would deny it, so widen deliberately. Structural
+		 * validity of `$from → $to` is enforced separately by WorkflowManager
+		 * and cannot be bypassed here.
+		 *
+		 * Only boolean true allows; a WP_Error is shown to the user only when
+		 * the capability checks passed. Its message is plain text, and its
+		 * `status` becomes 403 unless it is already in 400–499.
+		 *
+		 * @since 1.0.0
+		 * @since 1.2.0 May return a WP_Error to deny with a reason.
+		 *
+		 * @param bool   $allowed Result of the capability checks.
+		 * @param int    $post_id Post id.
+		 * @param string $from    Current workflow status.
+		 * @param string $to      Target workflow status.
+		 * @param int    $user_id Acting user id.
+		 * @return bool|WP_Error
+		 */
+		$filtered = apply_filters( 'sit_cwm_can_transition', $allowed, $post->ID, $this->current_status( $post->ID ), $to, $user->ID );
+
+		if ( true === $filtered ) {
+			return true;
+		}
+
+		if ( $allowed && $filtered instanceof WP_Error ) {
+			return $this->with_client_status( $filtered );
+		}
+
+		return $this->forbidden_error();
+	}
+
+	/**
+	 * Whether a user is refused `approved` on a post because they authored it
+	 * and self-approval is prevented (E16).
+	 *
+	 * "Authored" means the post's `post_author`. Applies to administrators too.
+	 *
+	 * @since 1.1.0
+	 * @api
+	 *
+	 * @param int      $post_id Post id.
+	 * @param int|null $user_id User id; null for the current user.
+	 * @return bool False when the user or the managed post is missing.
+	 */
+	public function is_self_approval_blocked( int $post_id, ?int $user_id = null ): bool {
 		$user = $this->resolve_user( $user_id );
 
 		if ( null === $user ) {
@@ -422,31 +589,47 @@ final class PermissionManager {
 			return false;
 		}
 
-		$allowed = user_can( $user, 'edit_post', $post->ID )
-			&& user_can( $user, $this->capability_for_status( $to ) )
-			&& ( 'published' !== $to || user_can( $user, 'publish_post', $post->ID ) );
-
 		/**
-		 * Filters whether a user may move a post to a workflow status.
+		 * Filters whether people are prevented from approving content they
+		 * authored, for one post.
 		 *
-		 * Runs only for an existing user on a managed post, after the
-		 * capability checks. Return false to veto; returning true grants the
-		 * move even when capabilities would deny it, so widen deliberately.
-		 * Structural validity of `$from → $to` is enforced separately by
-		 * WorkflowManager and cannot be bypassed here. Anything other than
-		 * boolean true denies.
+		 * Defaults to the "Prevent people from approving their own content"
+		 * setting. Only boolean true prevents.
 		 *
-		 * @since 1.0.0
+		 * @since 1.1.0
 		 *
-		 * @param bool   $allowed Result of the capability checks.
-		 * @param int    $post_id Post id.
-		 * @param string $from    Current workflow status.
-		 * @param string $to      Target workflow status.
-		 * @param int    $user_id Acting user id.
+		 * @param bool $prevent Whether self-approval is prevented.
+		 * @param int  $post_id Post id.
 		 */
-		$filtered = apply_filters( 'sit_cwm_can_transition', $allowed, $post->ID, $this->current_status( $post->ID ), $to, $user->ID );
+		$prevent = apply_filters( 'sit_cwm_prevent_self_approval', $this->settings->prevents_self_approval(), $post->ID );
 
-		return true === $filtered;
+		return true === $prevent && (int) $post->post_author === $user->ID;
+	}
+
+	/**
+	 * Users who must not be offered or assigned as a post's reviewer: its
+	 * author while self-approval is prevented (E16).
+	 *
+	 * @since 1.1.0
+	 * @api
+	 *
+	 * @param int $post_id Post id.
+	 * @return int[] User ids; empty for a missing or unmanaged post.
+	 */
+	public function excluded_reviewers( int $post_id ): array {
+		$post = $this->resolve_post( $post_id );
+
+		if ( null === $post ) {
+			return array();
+		}
+
+		$author_id = (int) $post->post_author;
+
+		if ( $author_id <= 0 || ! $this->is_self_approval_blocked( $post->ID, $author_id ) ) {
+			return array();
+		}
+
+		return array( $author_id );
 	}
 
 	/**
@@ -458,11 +641,14 @@ final class PermissionManager {
 	 * `publish_post`, which `can_change_status()` checks on the post.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Added $post_id.
+	 * @api
 	 *
-	 * @param string $to Target status slug.
+	 * @param string $to      Target status slug.
+	 * @param int    $post_id Post whose workflow applies; 0 for the site-wide context.
 	 * @return string Capability name.
 	 */
-	public function capability_for_status( string $to ): string {
+	public function capability_for_status( string $to, int $post_id = 0 ): string {
 		$core = array(
 			'draft'         => Capabilities::CHANGE_WORKFLOW,
 			'writing'       => Capabilities::CHANGE_WORKFLOW,
@@ -475,11 +661,16 @@ final class PermissionManager {
 		/**
 		 * Filters the capability required to reach each workflow status.
 		 *
-		 * @since 1.0.0
+		 * Called with `$post_id = 0` when there is no post; an extension that
+		 * varies the map per post must then cover every status any post can have.
 		 *
-		 * @param array<string, string> $map Status slug => capability name.
+		 * @since 1.0.0
+		 * @since 1.2.0 Added $post_id.
+		 *
+		 * @param array<string, string> $map     Status slug => capability name.
+		 * @param int                   $post_id Post whose workflow applies; 0 for the site-wide context.
 		 */
-		$map = apply_filters( 'sit_cwm_status_capability_map', $core );
+		$map = apply_filters( 'sit_cwm_status_capability_map', $core, $post_id );
 
 		if ( ! is_array( $map ) ) {
 			$map = $core;
@@ -517,6 +708,44 @@ final class PermissionManager {
 		}
 
 		return null === $capability || user_can( $user, $capability );
+	}
+
+	/**
+	 * The generic workflow refusal, identical to WorkflowManager's.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @return WP_Error
+	 */
+	private function forbidden_error(): WP_Error {
+		return new WP_Error(
+			'sit_cwm_forbidden',
+			__( 'You are not allowed to perform this workflow action.', 'sapphireit-editorial-workflow' ),
+			array( 'status' => 403 )
+		);
+	}
+
+	/**
+	 * An extension's veto with its HTTP status kept in 400–499 (F3).
+	 *
+	 * Keeps the code, message and other data; a missing or out-of-range
+	 * `status` becomes 403.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param WP_Error $error Veto from `sit_cwm_can_transition`.
+	 * @return WP_Error
+	 */
+	private function with_client_status( WP_Error $error ): WP_Error {
+		$data   = $error->get_error_data();
+		$data   = is_array( $data ) ? $data : array();
+		$status = $data['status'] ?? null;
+
+		if ( ! is_int( $status ) || $status < 400 || $status > 499 ) {
+			$data['status'] = 403;
+		}
+
+		return new WP_Error( $error->get_error_code(), $error->get_error_message(), $data );
 	}
 
 	/**

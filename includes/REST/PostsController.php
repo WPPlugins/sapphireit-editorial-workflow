@@ -11,6 +11,7 @@ namespace Sit_Cwm\REST;
 use Sit_Cwm\Activity\ActivityLogger;
 use Sit_Cwm\Content\PostRepository;
 use Sit_Cwm\Core\Settings;
+use Sit_Cwm\Governance\AiOrigin;
 use Sit_Cwm\Workflow\PermissionManager;
 use Sit_Cwm\Workflow\StatusManager;
 use Sit_Cwm\Workflow\WorkflowManager;
@@ -37,6 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * assigned to review; that scope is part of the SQL query.
  *
  * @since 1.0.0
+ * @internal
  */
 class PostsController extends AbstractController {
 
@@ -151,6 +153,135 @@ class PostsController extends AbstractController {
 				'schema' => array( $this, 'get_public_item_schema' ),
 			)
 		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/summary',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_summary' ),
+					'permission_callback' => array( $this, 'get_items_permissions_check' ),
+					'args'                => array(),
+				),
+				'schema' => array( $this, 'get_summary_schema' ),
+			)
+		);
+	}
+
+	/**
+	 * Dashboard summary counts (20b): what the tiles above the table show.
+	 *
+	 * Scoped exactly like the collection: the user's dashboard post types and,
+	 * for users who cannot see all of them, only content they author or
+	 * review. Each count is one bounded `query_posts()` call (one id fetched,
+	 * `found_posts` read), so the cost does not grow with the number of posts
+	 * shown. The `sit_cwm_posts_query_args` view filter does not apply: the
+	 * tiles summarise the whole workflow, not one view.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public function get_summary( $request ) {
+		unset( $request );
+
+		$user_id    = get_current_user_id();
+		$post_types = $this->permissions->dashboard_post_types( $user_id );
+		$in_review  = $this->review_statuses();
+		$base       = array(
+			'post_types' => $post_types,
+			'page'       => 1,
+			'per_page'   => 1,
+			'visible_to' => $this->permissions->can_see_all_posts( $post_types, $user_id ) ? 0 : $user_id,
+		);
+
+		$count = function ( array $filter ) use ( $base ): int {
+			$result = $this->posts->query_posts( array_merge( $base, $filter ) );
+
+			return (int) $result['total'];
+		};
+
+		return rest_ensure_response(
+			array(
+				'in_review'       => $count( array( 'statuses' => $in_review ) ),
+				'in_review_mine'  => $count(
+					array(
+						'statuses'    => $in_review,
+						'reviewer_id' => $user_id,
+					)
+				),
+				'needs_changes'   => $count( array( 'statuses' => array( 'needs_changes' ) ) ),
+				'overdue'         => $count( array( 'overdue' => true ) ),
+				'approved'        => $count( array( 'statuses' => array( 'approved' ) ) ),
+				'review_statuses' => $in_review,
+			)
+		);
+	}
+
+	/**
+	 * The statuses the "In review" tile counts.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @return string[] `review` first, then each extra registered status.
+	 */
+	private function review_statuses(): array {
+		/**
+		 * Filters the statuses that count as "in review" on the dashboard.
+		 *
+		 * `review` is always kept, and slugs the site-wide registry does not
+		 * know are dropped.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param string[] $statuses Status slugs. Default `[ 'review' ]`.
+		 */
+		$filtered = apply_filters( 'sit_cwm_review_statuses', array( 'review' ) );
+		$statuses = array( 'review' );
+
+		foreach ( is_array( $filtered ) ? $filtered : array() as $slug ) {
+			if ( is_string( $slug ) && $this->statuses->exists( $slug ) && ! in_array( $slug, $statuses, true ) ) {
+				$statuses[] = $slug;
+			}
+		}
+
+		return $statuses;
+	}
+
+	/**
+	 * Dashboard summary schema.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @return array
+	 */
+	public function get_summary_schema(): array {
+		$count = array(
+			'type'    => 'integer',
+			'minimum' => 0,
+			'context' => array( 'view' ),
+		);
+
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'sit-cwm-posts-summary',
+			'type'       => 'object',
+			'properties' => array(
+				'in_review'       => $count + array( 'description' => __( 'Content in Review, or a status an add-on counts as review.', 'sapphireit-editorial-workflow' ) ),
+				'in_review_mine'  => $count + array( 'description' => __( 'The same content, with the current user as reviewer.', 'sapphireit-editorial-workflow' ) ),
+				'needs_changes'   => $count + array( 'description' => __( 'Content in Needs Changes.', 'sapphireit-editorial-workflow' ) ),
+				'overdue'         => $count + array( 'description' => __( 'Content past its due date and not in a final status.', 'sapphireit-editorial-workflow' ) ),
+				'approved'        => $count + array( 'description' => __( 'Content Approved in the workflow and not yet Published.', 'sapphireit-editorial-workflow' ) ),
+				'review_statuses' => array(
+					'description' => __( 'The statuses counted as in review.', 'sapphireit-editorial-workflow' ),
+					'type'        => 'array',
+					'items'       => array( 'type' => 'string' ),
+					'context'     => array( 'view' ),
+				),
+			),
+		);
 	}
 
 	/**
@@ -183,6 +314,7 @@ class PostsController extends AbstractController {
 					'type'              => 'array',
 					'items'             => array(
 						'type' => 'string',
+						// Site-wide context (F2).
 						'enum' => $this->statuses->slugs(),
 					),
 					'validate_callback' => 'rest_validate_request_arg',
@@ -285,23 +417,46 @@ class PostsController extends AbstractController {
 			$post_types = array_values( array_intersect( $post_types, array( (string) $request->get_param( 'post_type' ) ) ) );
 		}
 
-		$result = $this->posts->query_posts(
-			array(
-				'post_types'  => $post_types,
-				'search'      => (string) $request->get_param( 'search' ),
-				'statuses'    => $request->has_param( 'status' ) ? (array) $request->get_param( 'status' ) : array(),
-				'reviewer_id' => $request->has_param( 'reviewer_id' ) ? absint( $request->get_param( 'reviewer_id' ) ) : null,
-				'author'      => absint( $request->get_param( 'author' ) ),
-				'due_before'  => (string) $request->get_param( 'due_before' ),
-				'due_after'   => (string) $request->get_param( 'due_after' ),
-				'overdue'     => true === rest_sanitize_boolean( $request->get_param( 'overdue' ) ),
-				'orderby'     => (string) $request->get_param( 'orderby' ),
-				'order'       => (string) $request->get_param( 'order' ),
-				'page'        => (int) $request->get_param( 'page' ),
-				'per_page'    => $per_page,
-				'visible_to'  => $this->permissions->can_see_all_posts( $post_types, $user_id ) ? 0 : $user_id,
-			)
+		$original = array(
+			'post_types'  => $post_types,
+			'search'      => (string) $request->get_param( 'search' ),
+			'statuses'    => $request->has_param( 'status' ) ? (array) $request->get_param( 'status' ) : array(),
+			'reviewer_id' => $request->has_param( 'reviewer_id' ) ? absint( $request->get_param( 'reviewer_id' ) ) : null,
+			'author'      => absint( $request->get_param( 'author' ) ),
+			'due_before'  => (string) $request->get_param( 'due_before' ),
+			'due_after'   => (string) $request->get_param( 'due_after' ),
+			'overdue'     => true === rest_sanitize_boolean( $request->get_param( 'overdue' ) ),
+			'orderby'     => (string) $request->get_param( 'orderby' ),
+			'order'       => (string) $request->get_param( 'order' ),
+			'page'        => (int) $request->get_param( 'page' ),
+			'per_page'    => $per_page,
+			'visible_to'  => $this->permissions->can_see_all_posts( $post_types, $user_id ) ? 0 : $user_id,
 		);
+
+		/**
+		 * Filters the dashboard collection query, for saved views and other
+		 * extensions that restrict it by `meta_query`, `tax_query`,
+		 * `date_query` or `post__in`.
+		 *
+		 * Narrowing only: post types can be removed but not added, and
+		 * visibility scoping is always restored.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param array           $args    Arguments of `PostRepository::query_posts()`.
+		 * @param WP_REST_Request $request Collection request.
+		 * @param int             $user_id Current user id.
+		 */
+		$filtered = apply_filters( 'sit_cwm_posts_query_args', $original, $request, $user_id );
+		$args     = $original;
+
+		if ( is_array( $filtered ) ) {
+			$args               = $filtered;
+			$args['post_types'] = array_values( array_intersect( (array) ( $args['post_types'] ?? array() ), $original['post_types'] ) );
+			$args['visible_to'] = $original['visible_to'];
+		}
+
+		$result = $this->posts->query_posts( $args );
 
 		return $this->collection_response( $this->prepare_rows( $result['ids'], $user_id ), $result['total'], $per_page );
 	}
@@ -310,6 +465,7 @@ class PostsController extends AbstractController {
 	 * Dashboard row schema.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Added ai_origin and the `sit_cwm_posts_item_schema` filter.
 	 *
 	 * @return array
 	 */
@@ -368,6 +524,7 @@ class PostsController extends AbstractController {
 				'status'                => array(
 					'description' => __( 'Workflow status.', 'sapphireit-editorial-workflow' ),
 					'type'        => 'string',
+					// Site-wide context (F2).
 					'enum'        => $this->statuses->slugs(),
 					'readonly'    => true,
 				),
@@ -390,6 +547,12 @@ class PostsController extends AbstractController {
 				'is_overdue'            => array(
 					'description' => __( 'Whether the due date has passed before the workflow completed.', 'sapphireit-editorial-workflow' ),
 					'type'        => 'boolean',
+					'readonly'    => true,
+				),
+				'ai_origin'             => array(
+					'description' => __( 'Declared AI use (not detected), or an empty string when nothing was declared.', 'sapphireit-editorial-workflow' ),
+					'type'        => 'string',
+					'enum'        => array_merge( array( AiOrigin::NOT_DECLARED ), AiOrigin::VALUES ),
 					'readonly'    => true,
 				),
 				'last_activity'         => array(
@@ -430,6 +593,21 @@ class PostsController extends AbstractController {
 				),
 			),
 		);
+
+		/**
+		 * Filters the extra properties of a dashboard row's schema.
+		 *
+		 * Adds properties only: core property names are skipped.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param array $properties Extra properties, keyed by name. Default empty.
+		 */
+		$extra = apply_filters( 'sit_cwm_posts_item_schema', array() );
+
+		if ( is_array( $extra ) ) {
+			$this->schema['properties'] += $extra;
+		}
 
 		return $this->add_additional_fields_schema( $this->schema );
 	}
@@ -480,6 +658,7 @@ class PostsController extends AbstractController {
 	 * One dashboard row. All lookups must already be primed.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Added ai_origin and the `sit_cwm_posts_item` filter.
 	 *
 	 * @param WP_Post $post     Post.
 	 * @param int     $user_id  Requesting user id.
@@ -495,7 +674,7 @@ class PostsController extends AbstractController {
 		$author_id   = (int) $post->post_author;
 		$transitions = $this->workflow->get_available_transitions( $post->ID, $user_id );
 
-		return array(
+		$core = array(
 			'post_id'               => $post->ID,
 			'title'                 => $post->post_title,
 			'post_type'             => $post->post_type,
@@ -505,15 +684,32 @@ class PostsController extends AbstractController {
 				'name' => isset( $users[ $author_id ] ) ? $users[ $author_id ]['name'] : '',
 			),
 			'status'                => $status,
-			'status_label'          => $this->statuses->label( $status ),
+			'status_label'          => $this->statuses->label( $status, $post->ID ),
 			'status_is_unknown'     => $this->posts->has_unknown_status( $post->ID ),
 			'reviewer'              => $reviewer_id > 0 && isset( $users[ $reviewer_id ] ) ? $users[ $reviewer_id ] : null,
 			'due_date'              => $due_date,
-			'is_overdue'            => '' !== $due_date && $due_date < $today && ! $this->statuses->is_final( $status ),
+			'is_overdue'            => '' !== $due_date && $due_date < $today && ! $this->statuses->is_final( $status, $post->ID ),
+			'ai_origin'             => $this->posts->get_ai_origin( $post->ID ),
 			'last_activity'         => isset( $activity[ $post->ID ][0] ) ? $this->formatter->format( $activity[ $post->ID ][0], $users ) : null,
 			'edit_link'             => (string) get_edit_post_link( $post->ID, 'raw' ),
 			'available_transitions' => $transitions,
 			'capabilities'          => $this->workflow->get_capability_hints( $post->ID, $transitions, $user_id ),
 		);
+
+		/**
+		 * Filters a dashboard row. Runs once per row, after Free's lookups, so
+		 * an add-on must prime anything it reads to avoid a query per row.
+		 *
+		 * May add keys only: core keys are restored afterwards.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param array   $item    Row.
+		 * @param WP_Post $post    Post.
+		 * @param int     $user_id Requesting user id.
+		 */
+		$filtered = apply_filters( 'sit_cwm_posts_item', $core, $post, $user_id );
+
+		return is_array( $filtered ) ? array_merge( $filtered, $core ) : $core;
 	}
 }
